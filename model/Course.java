@@ -1,0 +1,37 @@
+package model;
+
+public class Course {
+    private String name;
+    private String code;
+    private int studyLoad;
+
+    public Course(String name, String code, int studyLoad) {
+        this.name = name;
+        this.code = code;
+        this.studyLoad = studyLoad;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getCode() {
+        return code;
+    }
+
+    public void setCode(String code) {
+        this.code = code;
+    }
+
+    public int getStudyLoad() {
+        return studyLoad;
+    }
+
+    public void setStudyLoad(int studyLoad) {
+        this.studyLoad = studyLoad;
+    }
+}
