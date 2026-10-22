@@ -34,4 +34,9 @@ public class Course {
     public void setStudyLoad(int studyLoad) {
         this.studyLoad = studyLoad;
     }
+
+    public void printCourseDetails() {
+        System.out.println(
+                this.getName() + " - " + this.getCode() + "\nStudy Load: " + this.getStudyLoad() + "h");
+    }
 }
