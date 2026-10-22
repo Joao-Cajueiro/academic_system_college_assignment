@@ -7,6 +7,7 @@ public class ClassGroup {
     private Teacher teacher;
     private Course course;
     private ArrayList<Student> studentList;
+    private ArrayList<Evaluation> studentEvaluations;
 
     public String getCode() {
         return code;
@@ -40,11 +41,16 @@ public class ClassGroup {
         this.studentList = studentList;
     }
 
+    public ArrayList<Evaluation> getStudentEvaluations() {
+        return this.studentEvaluations;
+    }
+
     public ClassGroup(String code, Teacher teacher, Course course) {
         this.code = code;
         this.teacher = teacher;
         this.course = course;
         this.studentList = new ArrayList<>();
+        this.studentEvaluations = new ArrayList<>();
     }
 
     public void addStudent(Student student) {
@@ -53,6 +59,14 @@ public class ClassGroup {
 
     public void removeStudent(Student student) {
         this.studentList.remove(student);
+    }
+
+    public void addEvaluation(Evaluation evaluation) {
+        this.studentEvaluations.add(evaluation);
+    }
+
+    public void removeEvaluation(Evaluation evaluation) {
+        this.studentEvaluations.remove(evaluation);
     }
 
     public Summary getSummary() {
