@@ -1,11 +1,13 @@
 package model;
 
-public class Student {
+public class Student extends User implements CanAuthenticate {
     private String name;
     private int enrollment;
     private Course course;
 
-    public Student(String name, int enrollment, Course course) {
+    public Student(String name, int enrollment, Course course,
+            String username, String role, String password) {
+        super(username, role, password);
         this.name = name;
         this.enrollment = enrollment;
         this.course = course;
@@ -33,5 +35,10 @@ public class Student {
 
     public void setCourse(Course course) {
         this.course = course;
+    }
+
+    @Override
+    public boolean authenticate(String inputPassword) {
+        return inputPassword.equals(this.getPassword());
     }
 }
