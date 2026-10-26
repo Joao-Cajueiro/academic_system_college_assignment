@@ -1,5 +1,5 @@
 package model;
 
-public interface CanAuthenticate {
+public interface Authenticable {
     boolean authenticate(String password);
 }

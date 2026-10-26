@@ -1,6 +1,6 @@
 package model;
 
-public class Admin extends User implements CanAuthenticate {
+public class Admin extends User implements Authenticable {
 
     public Admin(String username, String role, String password) {
         super(username, role, password);

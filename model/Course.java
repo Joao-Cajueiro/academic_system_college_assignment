@@ -39,4 +39,10 @@ public class Course {
         System.out.println(
                 this.getName() + " - " + this.getCode() + "\nStudy Load: " + this.getStudyLoad() + "h");
     }
+
+    public void generateReport() {
+        System.out.println("--- COURSE REPORT ---\n");
+        this.printCourseDetails();
+        System.out.println("---------------------");
+    }
 }

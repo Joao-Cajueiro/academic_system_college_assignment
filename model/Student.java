@@ -1,6 +1,6 @@
 package model;
 
-public class Student extends User implements CanAuthenticate {
+public class Student extends User implements Authenticable, Reportable {
     private String name;
     private int enrollment;
     private Course course;
@@ -40,5 +40,14 @@ public class Student extends User implements CanAuthenticate {
     @Override
     public boolean authenticate(String inputPassword) {
         return inputPassword.equals(this.getPassword());
+    }
+
+    public void generateReport() {
+        System.out.println("--- STUDENT REPORT ---");
+        System.out.println(
+                "Name: " + this.getName() +
+                        "\nEnrollment: " + this.getEnrollment() +
+                        "\nCourse: " + this.getCourse());
+        System.out.println("----------------------");
     }
 }
