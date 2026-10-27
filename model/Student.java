@@ -25,10 +25,6 @@ public class Student extends User implements Authenticable, Reportable {
         return enrollment;
     }
 
-    public void setEnrollment(int enrollment) {
-        this.enrollment = enrollment;
-    }
-
     public Course getCourse() {
         return course;
     }

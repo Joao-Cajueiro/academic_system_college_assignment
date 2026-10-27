@@ -33,10 +33,6 @@ public class Teacher extends User implements Authenticable, Reportable {
         return registration;
     }
 
-    public void setRegistration(String registration) {
-        this.registration = registration;
-    }
-
     @Override
     public boolean authenticate(String inputPassword) {
         return inputPassword.equals(this.getPassword());

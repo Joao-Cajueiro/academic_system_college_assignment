@@ -1,0 +1,26 @@
+package repository;
+
+import java.util.HashMap;
+import java.util.Map;
+
+import model.Teacher;
+
+public class TeacherRepository {
+    private final Map<String, Teacher> teachers = new HashMap<>();
+
+    public void addTeacher(Teacher teacher) {
+        if (teachers.containsKey(teacher.getRegistration())) {
+            throw new IllegalArgumentException("Teacher registration already exists");
+        } else {
+            teachers.put(teacher.getRegistration(), teacher);
+        }
+    }
+
+    public Teacher getTeacherByRegistration(String registration) {
+        if (!teachers.containsKey(registration)) {
+            throw new IllegalArgumentException("Teacher registration was not found");
+        } else {
+            return teachers.get(registration);
+        }
+    }
+}
