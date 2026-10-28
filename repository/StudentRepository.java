@@ -24,4 +24,7 @@ public class StudentRepository {
         }
     }
 
+    public int getStudentQuantity() {
+        return this.students.size();
+    }
 }

@@ -2,7 +2,7 @@ package model;
 
 public class Admin extends User implements Authenticable {
 
-    public Admin(String username, String role, String password) {
+    public Admin(String username, Role role, String password) {
         super(username, role, password);
     }
 

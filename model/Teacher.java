@@ -6,7 +6,8 @@ public class Teacher extends User implements Authenticable, Reportable {
     private String registration;
 
     public Teacher(String name, String specialty, String registration,
-            String username, String role, String password) {
+            String username, String password) {
+        Role role = Role.TEACHER;
         super(username, role, password);
         this.name = name;
         this.specialty = specialty;

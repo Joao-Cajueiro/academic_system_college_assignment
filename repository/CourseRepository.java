@@ -23,4 +23,8 @@ public class CourseRepository {
             return courses.get(code);
         }
     }
+
+    public boolean hasCourseCode(String code) {
+        return courses.containsKey(code);
+    }
 }

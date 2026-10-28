@@ -6,9 +6,9 @@ public class Main {
         Course ads = new InPersonCourse("Análise e Desenvolvimento de Sistemas", "ADS", 2200,
                 "2A");
         Student student1 = new Student("João Victor", 20260001, ads,
-                "joaovictorcajueiro", "student", "student1");
+                "joaovictorcajueiro", "student1");
         Teacher teacher1 = new Teacher("Alan Turing", "Computer Science", "2026001",
-                "alan_turing", "teacher", "teacher1");
+                "alan_turing", "teacher1");
         ClassGroup adsClass = new ClassGroup("ADS-2026/2", teacher1, ads);
 
         adsClass.addStudent(student1);

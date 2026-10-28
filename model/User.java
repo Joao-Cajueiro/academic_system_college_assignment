@@ -2,10 +2,10 @@ package model;
 
 public abstract class User {
     private String username;
-    private String role;
+    private Role role;
     private String password;
 
-    public User(String username, String role, String password) {
+    public User(String username, Role role, String password) {
         this.username = username;
         this.role = role;
         this.password = password;
@@ -19,11 +19,11 @@ public abstract class User {
         this.username = username;
     }
 
-    public String getRole() {
+    public Role getRole() {
         return role;
     }
 
-    public void setRole(String role) {
+    public void setRole(Role role) {
         this.role = role;
     }
 

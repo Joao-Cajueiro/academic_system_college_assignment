@@ -23,4 +23,8 @@ public class TeacherRepository {
             return teachers.get(registration);
         }
     }
+
+    public boolean hasTeacherRegistration(String registration) {
+        return teachers.containsKey(registration);
+    }
 }

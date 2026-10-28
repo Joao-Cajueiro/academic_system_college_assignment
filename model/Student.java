@@ -6,7 +6,8 @@ public class Student extends User implements Authenticable, Reportable {
     private Course course;
 
     public Student(String name, int enrollment, Course course,
-            String username, String role, String password) {
+            String username, String password) {
+        Role role = Role.STUDENT;
         super(username, role, password);
         this.name = name;
         this.enrollment = enrollment;
