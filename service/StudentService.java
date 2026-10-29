@@ -8,7 +8,7 @@ public class StudentService {
 
     private int generateEnrollment(StudentRepository studentRepository) {
         int yearPrefix = LocalDate.now().getYear() * 1000;
-        return studentRepository.getStudentQuantity() + yearPrefix;
+        return studentRepository.getStudentQuantity() + 1 + yearPrefix;
     }
 
     public ServiceResult<Void> registerStudent(StudentRepository studentRepository,

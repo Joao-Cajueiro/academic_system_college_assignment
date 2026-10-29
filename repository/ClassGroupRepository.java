@@ -23,4 +23,8 @@ public class ClassGroupRepository {
             return classGroups.get(code);
         }
     }
+
+    public Map<String, ClassGroup> getClassGroups() {
+        return Map.copyOf(classGroups);
+    }
 }
