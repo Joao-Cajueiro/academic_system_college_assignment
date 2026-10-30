@@ -26,7 +26,7 @@ public class StudentService {
         }
     }
 
-    public ServiceResult<Student> getStudent(StudentRepository studentRepository, int enrollment) {
+    public static ServiceResult<Student> getStudent(StudentRepository studentRepository, int enrollment) {
         try {
             Student student = studentRepository.getStudentByEnrollment(enrollment);
             return new ServiceResult<>(true, "Student found successfully", student);

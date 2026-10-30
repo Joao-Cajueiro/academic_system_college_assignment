@@ -8,7 +8,7 @@ public class EvaluationService {
         try {
             Evaluation evaluation = new Evaluation(student, grade);
             return new ServiceResult<>(true, "Successfully assigned result", evaluation);
-        } catch (Exception e) {
+        } catch (IllegalArgumentException e) {
             return new ServiceResult<Evaluation>(false, e.getMessage(), null);
         }
     }

@@ -1,5 +1,5 @@
 package model;
 
-public interface Reportable {
-    public void generateReport();
+public interface Reportable<R> {
+    public R generateReport();
 }

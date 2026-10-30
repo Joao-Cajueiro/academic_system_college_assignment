@@ -1,6 +1,8 @@
 package model;
 
-public class Course {
+import dto.CourseReport;
+
+public class Course implements Reportable<CourseReport> {
     private String name;
     private String code;
     private int studyLoad;
@@ -40,9 +42,8 @@ public class Course {
                 this.getName() + " - " + this.getCode() + "\nStudy Load: " + this.getStudyLoad() + "h");
     }
 
-    public void generateReport() {
-        System.out.println("--- COURSE REPORT ---\n");
-        this.printCourseDetails();
-        System.out.println("---------------------");
+    @Override
+    public CourseReport generateReport() {
+        return new CourseReport(this);
     }
 }

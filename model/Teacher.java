@@ -1,6 +1,8 @@
 package model;
 
-public class Teacher extends User implements Authenticable, Reportable {
+import dto.TeacherReport;
+
+public class Teacher extends User implements Authenticable, Reportable<TeacherReport> {
     private String name;
     private String specialty;
     private String registration;
@@ -39,12 +41,8 @@ public class Teacher extends User implements Authenticable, Reportable {
         return inputPassword.equals(this.getPassword());
     }
 
-    public void generateReport() {
-        System.out.println("--- TEACHER REPORT ---");
-        System.out.println(
-                "Name: " + this.getName() +
-                        "\nSpecialty: " + this.getSpecialty() +
-                        "\nRegistration: " + this.getRegistration());
-        System.out.println("----------------------");
+    @Override
+    public TeacherReport generateReport() {
+        return new TeacherReport(this);
     }
 }
