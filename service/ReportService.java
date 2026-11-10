@@ -7,6 +7,34 @@ import model.*;
 import dto.*;
 
 public class ReportService {
+    public ServiceResult<CourseReport> generateCourseReport(CourseRepository repository, String courseCode) {
+        try {
+            Course course = repository.getCourseByCode(courseCode);
+            return new ServiceResult<>(true, "Generated course report successfully", course.generateReport());
+        } catch (IllegalArgumentException e) {
+            return new ServiceResult<CourseReport>(false, e.getMessage(), null);
+        }
+    }
+
+    public ServiceResult<StudentReport> generateStudentReport(StudentRepository repository, int studentEnrollment) {
+        try {
+            Student student = repository.getStudentByEnrollment(studentEnrollment);
+            return new ServiceResult<>(true, "Generated student report successfully", student.generateReport());
+        } catch (IllegalArgumentException e) {
+            return new ServiceResult<StudentReport>(false, e.getMessage(), null);
+        }
+    }
+
+    public ServiceResult<TeacherReport> generateTeacherReport(TeacherRepository repository,
+            String teacherRegistration) {
+        try {
+            Teacher teacher = repository.getTeacherByRegistration(teacherRegistration);
+            return new ServiceResult<>(true, "Generated teacher report successfully", teacher.generateReport());
+        } catch (IllegalArgumentException e) {
+            return new ServiceResult<TeacherReport>(false, e.getMessage(), null);
+        }
+    }
+
     public ServiceResult<ClassGroupReport> getClassGroupReport(ClassGroupRepository repository, String classGroupCode) {
         try {
             ClassGroup classGroup = repository.getClassGroupByCode(classGroupCode);
