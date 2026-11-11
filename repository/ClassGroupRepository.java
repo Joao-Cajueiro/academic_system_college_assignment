@@ -2,6 +2,7 @@ package repository;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 
 import model.ClassGroup;
 
@@ -26,5 +27,13 @@ public class ClassGroupRepository {
 
     public Map<String, ClassGroup> getClassGroups() {
         return Map.copyOf(classGroups);
+    }
+
+    public Optional<String> getClassGroupCodeForStudent(int enrollment) {
+        return classGroups.values().stream()
+                .filter(classGroup -> classGroup.getStudentList().stream()
+                        .anyMatch(student -> student.getEnrollment() == enrollment))
+                .map(ClassGroup::getCode)
+                .findFirst();
     }
 }

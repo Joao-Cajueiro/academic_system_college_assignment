@@ -16,7 +16,8 @@ public class ReportService {
         }
     }
 
-    public ServiceResult<StudentReport> generateStudentReport(StudentRepository repository, int studentEnrollment) {
+    public static ServiceResult<StudentReport> generateStudentReport(StudentRepository repository,
+            int studentEnrollment) {
         try {
             Student student = repository.getStudentByEnrollment(studentEnrollment);
             return new ServiceResult<>(true, "Generated student report successfully", student.generateReport());
