@@ -4,28 +4,33 @@ import model.Teacher;
 import repository.TeacherRepository;
 
 public class TeacherService {
-    public ServiceResult<Void> registerTeacher(TeacherRepository teacherRepository,
-            String name,
+    private final TeacherRepository teacherRepository;
+
+    public TeacherService(TeacherRepository teacherRepository) {
+        this.teacherRepository = teacherRepository;
+    }
+
+    public ServiceResult<Void> registerTeacher(String name,
             String specialty,
             String registration,
             String username,
             String password) {
-        if (teacherRepository.hasTeacherRegistration(registration)) {
+        if (this.teacherRepository.hasTeacherRegistration(registration)) {
             return new ServiceResult<>(false, "Teacher registration already exists", null);
         }
 
         Teacher teacher = new Teacher(name, specialty, registration, username, password);
         try {
-            teacherRepository.addTeacher(teacher);
+            this.teacherRepository.addTeacher(teacher);
             return new ServiceResult<>(true, "Teacher registered successfully", null);
         } catch (IllegalArgumentException e) {
             return new ServiceResult<>(false, e.getMessage(), null);
         }
     }
 
-    public ServiceResult<Teacher> getTeacher(TeacherRepository teacherRepository, String registration) {
+    public ServiceResult<Teacher> getTeacher(String registration) {
         try {
-            Teacher teacher = teacherRepository.getTeacherByRegistration(registration);
+            Teacher teacher = this.teacherRepository.getTeacherByRegistration(registration);
             return new ServiceResult<>(true, "Teacher found successfully", teacher);
         } catch (IllegalArgumentException e) {
             return new ServiceResult<>(false, e.getMessage(), null);

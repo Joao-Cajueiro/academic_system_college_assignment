@@ -13,23 +13,34 @@ import model.*;
 import repository.*;
 
 public class ClassGroupService {
+    private final ClassGroupRepository classGroupRepository;
+    private final StudentRepository studentRepository;
+    private final TeacherRepository teacherRepository;
+    private final CourseRepository courseRepository;
 
-    public ServiceResult<Void> registerClassGroup(
-            User user,
+    public ClassGroupService(
             ClassGroupRepository classGroupRepository,
+            StudentRepository studentRepository,
             TeacherRepository teacherRepository,
-            CourseRepository courseRepository,
+            CourseRepository courseRepository) {
+        this.classGroupRepository = classGroupRepository;
+        this.studentRepository = studentRepository;
+        this.teacherRepository = teacherRepository;
+        this.courseRepository = courseRepository;
+    }
+
+    public ServiceResult<Void> registerClassGroup(User user,
             String teacherRegistration, String courseCode) {
 
         if (!isUserAuthorized(user, List.of(Role.ADMIN))) {
             return new ServiceResult<>(false, "Unauthorized User", null);
         }
         try {
-            Teacher teacher = teacherRepository.getTeacherByRegistration(teacherRegistration);
-            Course course = courseRepository.getCourseByCode(courseCode);
-            String classGroupCode = generateClassGroupCode(classGroupRepository, courseCode);
+            Teacher teacher = this.teacherRepository.getTeacherByRegistration(teacherRegistration);
+            Course course = this.courseRepository.getCourseByCode(courseCode);
+            String classGroupCode = generateClassGroupCode(courseCode);
             ClassGroup classGroup = new ClassGroup(classGroupCode, teacher, course);
-            classGroupRepository.addClassGroup(classGroup);
+            this.classGroupRepository.addClassGroup(classGroup);
 
             return new ServiceResult<>(true, "Class Group registered successfully.", null);
 
@@ -40,8 +51,6 @@ public class ClassGroupService {
 
     public ServiceResult<Void> addStudent(
             User user,
-            StudentRepository studentRepository,
-            ClassGroupRepository classGroupRepository,
             int studentEnrollment,
             String classGroupCode) {
 
@@ -49,12 +58,12 @@ public class ClassGroupService {
             return new ServiceResult<>(false, "Unauthorized User", null);
         }
         try {
-            Student student = studentRepository.getStudentByEnrollment(studentEnrollment);
-            ClassGroup classGroup = classGroupRepository.getClassGroupByCode(classGroupCode);
+            Student student = this.studentRepository.getStudentByEnrollment(studentEnrollment);
+            ClassGroup classGroup = this.classGroupRepository.getClassGroupByCode(classGroupCode);
             if (isStudentEnrolled(classGroup, studentEnrollment)) {
                 return new ServiceResult<>(false, "Student is already enrolled in this class", null);
             }
-            if (classGroupRepository.getClassGroupCodeForStudent(studentEnrollment).isPresent()) {
+            if (this.classGroupRepository.getClassGroupCodeForStudent(studentEnrollment).isPresent()) {
                 return new ServiceResult<>(false, "Student is already enrolled in another class", null);
             }
             classGroup.addStudent(student);
@@ -66,16 +75,14 @@ public class ClassGroupService {
 
     public ServiceResult<Void> removeStudent(
             User user,
-            StudentRepository studentRepository,
-            ClassGroupRepository classGroupRepository,
             int studentEnrollment,
             String classGroupCode) {
         if (!isUserAuthorized(user, List.of(Role.ADMIN))) {
             return new ServiceResult<>(false, "Unauthorized User", null);
         }
         try {
-            Student student = studentRepository.getStudentByEnrollment(studentEnrollment);
-            ClassGroup classGroup = classGroupRepository.getClassGroupByCode(classGroupCode);
+            Student student = this.studentRepository.getStudentByEnrollment(studentEnrollment);
+            ClassGroup classGroup = this.classGroupRepository.getClassGroupByCode(classGroupCode);
             if (!isStudentEnrolled(classGroup, studentEnrollment)) {
                 return new ServiceResult<>(false, "Student is not enrolled in this class", null);
             }
@@ -88,7 +95,6 @@ public class ClassGroupService {
 
     public ServiceResult<Void> addEvaluation(
             User user,
-            ClassGroupRepository classGroupRepository,
             String classGroupCode,
             Evaluation evaluation) {
 
@@ -100,7 +106,7 @@ public class ClassGroupService {
         }
 
         try {
-            ClassGroup classGroup = classGroupRepository.getClassGroupByCode(classGroupCode);
+            ClassGroup classGroup = this.classGroupRepository.getClassGroupByCode(classGroupCode);
             if (!isStudentEnrolled(classGroup, evaluation.getStudent().getEnrollment())) {
                 return new ServiceResult<>(false, "Evaluation student is not enrolled in this class", null);
             }
@@ -113,7 +119,6 @@ public class ClassGroupService {
 
     public ServiceResult<ArrayList<Evaluation>> getStudentEvaluations(
             User user,
-            ClassGroupRepository classGroupRepository,
             String classGroupCode,
             Optional<Integer> studentEnrollment) {
 
@@ -125,7 +130,7 @@ public class ClassGroupService {
         }
 
         try {
-            ClassGroup classGroup = classGroupRepository.getClassGroupByCode(classGroupCode);
+            ClassGroup classGroup = this.classGroupRepository.getClassGroupByCode(classGroupCode);
             ArrayList<Evaluation> evaluations = classGroup.getStudentEvaluations();
 
             if (studentEnrollment.isPresent()) {
@@ -151,17 +156,11 @@ public class ClassGroupService {
 
     public ServiceResult<String> getClassGroupCodeForStudent(
             User requester,
-            StudentRepository studentRepository,
-            ClassGroupRepository classGroupRepository,
             int studentEnrollment) {
 
         if (!isUserAuthorized(requester, List.of(Role.ADMIN, Role.TEACHER, Role.STUDENT))) {
             return new ServiceResult<>(false, "Unauthorized User", null);
         }
-        if (studentRepository == null || classGroupRepository == null) {
-            return new ServiceResult<>(false, "Student and class group repositories are required", null);
-        }
-
         boolean isAdmin = requester.getRole() == Role.ADMIN;
         boolean isStudentViewingSelf = requester.getRole() == Role.STUDENT
                 && requester instanceof Student
@@ -173,14 +172,14 @@ public class ClassGroupService {
         }
 
         try {
-            studentRepository.getStudentByEnrollment(studentEnrollment);
-            Optional<String> classGroupCode = classGroupRepository.getClassGroupCodeForStudent(studentEnrollment);
+            this.studentRepository.getStudentByEnrollment(studentEnrollment);
+            Optional<String> classGroupCode = this.classGroupRepository.getClassGroupCodeForStudent(studentEnrollment);
             if (classGroupCode.isEmpty()) {
                 return new ServiceResult<>(false, "Student is not enrolled in a class group", null);
             }
 
             if (isTeacher) {
-                ClassGroup classGroup = classGroupRepository.getClassGroupByCode(classGroupCode.get());
+                ClassGroup classGroup = this.classGroupRepository.getClassGroupByCode(classGroupCode.get());
                 if (classGroup.getTeacher() == null
                         || !Objects.equals(classGroup.getTeacher().getRegistration(),
                                 ((Teacher) requester).getRegistration())) {
@@ -196,17 +195,14 @@ public class ClassGroupService {
 
     public ServiceResult<List<Evaluation>> getEvaluationsForStudent(
             User requester,
-            StudentRepository studentRepository,
-            ClassGroupRepository classGroupRepository,
             int studentEnrollment) {
-        ServiceResult<String> classGroupCodeResult = getClassGroupCodeForStudent(
-                requester, studentRepository, classGroupRepository, studentEnrollment);
+        ServiceResult<String> classGroupCodeResult = getClassGroupCodeForStudent(requester, studentEnrollment);
         if (!classGroupCodeResult.getSuccess()) {
             return new ServiceResult<>(false, classGroupCodeResult.getMessage(), null);
         }
 
         try {
-            ClassGroup classGroup = classGroupRepository.getClassGroupByCode(classGroupCodeResult.getData());
+            ClassGroup classGroup = this.classGroupRepository.getClassGroupByCode(classGroupCodeResult.getData());
             List<Evaluation> evaluations = classGroup.getStudentEvaluations().stream()
                     .filter(evaluation -> evaluation.getStudent() != null
                             && evaluation.getStudent().getEnrollment() == studentEnrollment)
@@ -217,8 +213,8 @@ public class ClassGroupService {
         }
     }
 
-    private String generateClassGroupCode(ClassGroupRepository db, String courseCode) {
-        Map<String, ClassGroup> classGroups = db.getClassGroups();
+    private String generateClassGroupCode(String courseCode) {
+        Map<String, ClassGroup> classGroups = this.classGroupRepository.getClassGroups();
         long courseCount = classGroups.values().stream()
                 .filter(group -> group.getCourse().getCode().equals(courseCode)).count();
         int count = (int) (courseCount);
