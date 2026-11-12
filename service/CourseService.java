@@ -1,6 +1,8 @@
 package service;
 
 import model.Course;
+import model.InPersonCourse;
+import model.OnlineCourse;
 import repository.CourseRepository;
 
 public class CourseService {
@@ -10,17 +12,30 @@ public class CourseService {
         this.courseRepository = courseRepository;
     }
 
-    public ServiceResult<Void> registerCourse(String name,
+    public ServiceResult<Course> registerInPersonCourse(
+            String name,
             String code,
-            int studyLoad) {
-        if (this.courseRepository.hasCourseCode(code)) {
+            int studyLoad,
+            String classroom) {
+        return registerCourse(new InPersonCourse(name, code, studyLoad, classroom));
+    }
+
+    public ServiceResult<Course> registerOnlineCourse(
+            String name,
+            String code,
+            int studyLoad,
+            String platform) {
+        return registerCourse(new OnlineCourse(name, code, studyLoad, platform));
+    }
+
+    private ServiceResult<Course> registerCourse(Course course) {
+        if (this.courseRepository.hasCourseCode(course.getCode())) {
             return new ServiceResult<>(false, "Course code already exists", null);
         }
 
-        Course course = new Course(name, code, studyLoad);
         try {
             this.courseRepository.addCourse(course);
-            return new ServiceResult<>(true, "Course registered successfully", null);
+            return new ServiceResult<>(true, "Course registered successfully", course);
         } catch (IllegalArgumentException e) {
             return new ServiceResult<>(false, e.getMessage(), null);
         }

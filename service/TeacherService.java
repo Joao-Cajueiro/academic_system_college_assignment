@@ -10,7 +10,7 @@ public class TeacherService {
         this.teacherRepository = teacherRepository;
     }
 
-    public ServiceResult<Void> registerTeacher(String name,
+    public ServiceResult<Teacher> registerTeacher(String name,
             String specialty,
             String registration,
             String username,
@@ -22,7 +22,7 @@ public class TeacherService {
         Teacher teacher = new Teacher(name, specialty, registration, username, password);
         try {
             this.teacherRepository.addTeacher(teacher);
-            return new ServiceResult<>(true, "Teacher registered successfully", null);
+            return new ServiceResult<>(true, "Teacher registered successfully", teacher);
         } catch (IllegalArgumentException e) {
             return new ServiceResult<>(false, e.getMessage(), null);
         }

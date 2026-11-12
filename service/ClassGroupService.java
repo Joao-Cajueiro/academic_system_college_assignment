@@ -29,10 +29,10 @@ public class ClassGroupService {
         this.courseRepository = courseRepository;
     }
 
-    public ServiceResult<Void> registerClassGroup(User user,
+    public ServiceResult<ClassGroup> registerClassGroup(User requester,
             String teacherRegistration, String courseCode) {
 
-        if (!isUserAuthorized(user, List.of(Role.ADMIN))) {
+        if (!isUserAuthorized(requester, List.of(Role.ADMIN))) {
             return new ServiceResult<>(false, "Unauthorized User", null);
         }
         try {
@@ -42,7 +42,7 @@ public class ClassGroupService {
             ClassGroup classGroup = new ClassGroup(classGroupCode, teacher, course);
             this.classGroupRepository.addClassGroup(classGroup);
 
-            return new ServiceResult<>(true, "Class Group registered successfully.", null);
+            return new ServiceResult<>(true, "Class Group registered successfully.", classGroup);
 
         } catch (IllegalArgumentException e) {
             return new ServiceResult<>(false, e.getMessage(), null);
@@ -50,11 +50,11 @@ public class ClassGroupService {
     }
 
     public ServiceResult<Void> addStudent(
-            User user,
+            User requester,
             String studentEnrollment,
             String classGroupCode) {
 
-        if (!isUserAuthorized(user, List.of(Role.ADMIN))) {
+        if (!isUserAuthorized(requester, List.of(Role.ADMIN))) {
             return new ServiceResult<>(false, "Unauthorized User", null);
         }
         try {
@@ -74,10 +74,10 @@ public class ClassGroupService {
     }
 
     public ServiceResult<Void> removeStudent(
-            User user,
+            User requester,
             String studentEnrollment,
             String classGroupCode) {
-        if (!isUserAuthorized(user, List.of(Role.ADMIN))) {
+        if (!isUserAuthorized(requester, List.of(Role.ADMIN))) {
             return new ServiceResult<>(false, "Unauthorized User", null);
         }
         try {
@@ -94,11 +94,11 @@ public class ClassGroupService {
     }
 
     public ServiceResult<Void> addEvaluation(
-            User user,
+            User requester,
             String classGroupCode,
             Evaluation evaluation) {
 
-        if (!isUserAuthorized(user, List.of(Role.ADMIN, Role.TEACHER))) {
+        if (!isUserAuthorized(requester, List.of(Role.ADMIN, Role.TEACHER))) {
             return new ServiceResult<>(false, "Unauthorized User", null);
         }
         if (evaluation == null || evaluation.getStudent() == null) {
@@ -118,11 +118,11 @@ public class ClassGroupService {
     }
 
     public ServiceResult<ArrayList<Evaluation>> getStudentEvaluations(
-            User user,
+            User requester,
             String classGroupCode,
             Optional<String> studentEnrollment) {
 
-        if (!isUserAuthorized(user, List.of(Role.ADMIN, Role.TEACHER))) {
+        if (!isUserAuthorized(requester, List.of(Role.ADMIN, Role.TEACHER))) {
             return new ServiceResult<>(false, "Unauthorized User", null);
         }
         if (studentEnrollment == null) {

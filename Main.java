@@ -1,33 +1,65 @@
-import java.util.ArrayList;
 import model.*;
+import repository.*;
+import service.*;
+import ui.*;
 
 public class Main {
-    public static void main(String[] args) {
-        Course ads = new InPersonCourse("Análise e Desenvolvimento de Sistemas", "ADS", 2200,
-                "2A");
-        Student student1 = new Student("João Victor", "20260001", ads,
-                "joaovictorcajueiro", "student1");
-        Teacher teacher1 = new Teacher("Alan Turing", "Computer Science", "2026001",
-                "alan_turing", "teacher1");
-        ClassGroup adsClass = new ClassGroup("ADS-2026/2", teacher1, ads);
+        public static void main(String[] args) {
+                CourseRepository courseRepository = new CourseRepository();
+                StudentRepository studentRepository = new StudentRepository();
+                TeacherRepository teacherRepository = new TeacherRepository();
+                ClassGroupRepository classGroupRepository = new ClassGroupRepository();
 
-        adsClass.addStudent(student1);
-        Evaluation student1Eval = new Evaluation(student1, 8.0);
-        adsClass.addEvaluation(student1Eval);
-        adsClass.addEvaluation(new Evaluation(student1, 9.9));
-        ArrayList<Evaluation> evals = adsClass.getStudentEvaluations();
+                EvaluationService evaluationService = new EvaluationService();
+                CourseService courseService = new CourseService(courseRepository);
+                StudentService studentService = new StudentService(studentRepository);
+                TeacherService teacherService = new TeacherService(teacherRepository);
+                ClassGroupService classGroupService = new ClassGroupService(
+                                classGroupRepository,
+                                studentRepository,
+                                teacherRepository,
+                                courseRepository);
 
-        for (int i = 0; i < evals.size(); i++) {
-            System.out.println("Nota %d:\n    -> %s\n    -> %.2f".formatted(
-                    i, evals.get(i).getStudent().getName(), evals.get(i).getGrade()));
+                Course ads = requireData(courseService.registerInPersonCourse(
+                                "Análise e Desenvolvimento de Sistemas",
+                                "ADS",
+                                2200,
+                                "2A"));
+                Student student = requireData(studentService.registerStudent(
+                                "João Victor",
+                                "joaovictorcajueiro",
+                                ads,
+                                "student1"));
+                Teacher teacher = requireData(teacherService.registerTeacher(
+                                "Alan Turing",
+                                "Computer Science",
+                                "2015-CS-AT",
+                                "alan_turing",
+                                "teacher1"));
+
+                Admin admin = new Admin("admin", Role.ADMIN, "admin1");
+                ClassGroup adsClass = requireData(
+                                classGroupService.registerClassGroup(admin, teacher.getRegistration(), ads.getCode()));
+
+                classGroupService.addStudent(admin, student.getEnrollment(), adsClass.getCode());
+                Evaluation eval = requireData(evaluationService.assignEvaluationResult(student, 9.8));
+                classGroupService.addEvaluation(admin, adsClass.getCode(), eval);
+
+                ReportService reportService = new ReportService(
+                                courseRepository,
+                                studentRepository,
+                                teacherRepository,
+                                classGroupRepository);
+                LoginService loginService = new LoginService(studentService, teacherService, admin);
+                UI ui = new UI(reportService, classGroupService, loginService);
+
+                ui.run();
         }
 
-        // Method testing
-        ads.printCourseDetails();
-        System.out.println(student1.authenticate("student2"));
-        System.out.println(student1.authenticate("student1"));
-        System.out.println(teacher1.authenticate("teacher1"));
-        System.out.println(teacher1.authenticate("teacher2"));
-
-    }
+        private static <T> T requireData(ServiceResult<T> result) {
+                if (!result.getSuccess()) {
+                        throw new IllegalStateException(result.getMessage());
+                }
+                return result.getData();
+        }
 }

@@ -16,7 +16,7 @@ public class StudentService {
         return String.valueOf(this.studentRepository.getStudentQuantity() + 1 + yearPrefix);
     }
 
-    public ServiceResult<Void> registerStudent(String name,
+    public ServiceResult<Student> registerStudent(String name,
             String username,
             Course course,
             String password) {
@@ -24,7 +24,7 @@ public class StudentService {
         Student student = new Student(name, enrollment, course, username, password);
         try {
             this.studentRepository.addStudent(student);
-            return new ServiceResult<>(true, "Student registered successfully", null);
+            return new ServiceResult<>(true, "Student registered successfully", student);
         } catch (IllegalArgumentException e) {
             return new ServiceResult<>(false, e.getMessage(), null);
         }

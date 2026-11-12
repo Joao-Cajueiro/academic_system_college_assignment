@@ -2,7 +2,7 @@ package model;
 
 import dto.CourseReport;
 
-public class Course implements Reportable<CourseReport> {
+public abstract class Course implements Reportable<CourseReport> {
     private String name;
     private String code;
     private int studyLoad;

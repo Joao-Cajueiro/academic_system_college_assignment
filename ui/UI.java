@@ -51,19 +51,13 @@ public class UI {
     }
 
     private String getIdentification() {
-        Scanner scanner = new Scanner(System.in);
-        System.out.println("Enter Identification (Enrollment or Registration): \n");
-        String identification = scanner.nextLine();
-        scanner.close();
-        return identification;
+        System.out.println("Enter Identification (Enrollment or Registration):\n");
+        return this.scanner.nextLine();
     }
 
     private String getPassword() {
-        Scanner scanner = new Scanner(System.in);
-        System.out.println("Enter password: \n");
-        String password = scanner.nextLine();
-        scanner.close();
-        return password;
+        System.out.println("Enter password:\n");
+        return this.scanner.nextLine();
     }
 
     private void showMenuFor(User user) {
@@ -90,13 +84,13 @@ public class UI {
             System.out.println("EduConnect\n - - - - - - - - - - - - - - - - \n");
             System.out.println("1. Meus Dados");
             System.out.println("2. Meu Curso");
-            System.out.println("4. Sair\n");
+            System.out.println("3. Sair\n");
             int option = getIntegerInput();
 
             switch (option) {
                 case 1 -> showStudentProfile(student);
                 case 2 -> showStudentCourse(student);
-                case 4 -> loggedIn = false;
+                case 3 -> loggedIn = false;
                 default -> System.out.println("Invalid option. Try again.");
             }
         }
@@ -110,7 +104,13 @@ public class UI {
 
         } else {
             StudentReport report = studentReportResult.getData();
-            System.out.println(report + "\n");
+            System.out.println(("Name: %s\n" +
+                    "Enrollment: %s\n" +
+                    "Course: %s (%s)\n").formatted(
+                            report.getName(), report.getEnrollment(),
+                            report.getCourseName(), report.getCourseCode())
+
+            );
             System.out.println("Press Enter to back to main menu.");
             getStringInput();
         }
