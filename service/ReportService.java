@@ -32,7 +32,7 @@ public class ReportService {
         }
     }
 
-    public ServiceResult<StudentReport> generateStudentReport(int studentEnrollment) {
+    public ServiceResult<StudentReport> generateStudentReport(String studentEnrollment) {
         try {
             Student student = this.studentRepository.getStudentByEnrollment(studentEnrollment);
             return new ServiceResult<>(true, "Generated student report successfully", student.generateReport());
@@ -77,7 +77,7 @@ public class ReportService {
     }
 
     public ServiceResult<List<EvaluationReport>> generateStudentEvaluationReport(
-            String classGroupCode, int studentEnrollment) {
+            String classGroupCode, String studentEnrollment) {
         try {
             ClassGroup classGroup = this.classGroupRepository.getClassGroupByCode(classGroupCode);
             Student student = this.studentRepository.getStudentByEnrollment(studentEnrollment);
@@ -85,7 +85,7 @@ public class ReportService {
             List<EvaluationReport> evaluationReports = new ArrayList<>();
 
             for (Evaluation evaluation : evaluations) {
-                if (evaluation.getStudent().getEnrollment() == student.getEnrollment()) {
+                if (evaluation.getStudent().getEnrollment().equals(student.getEnrollment())) {
                     evaluationReports.add(new EvaluationReport(classGroupCode, evaluation));
                 }
             }

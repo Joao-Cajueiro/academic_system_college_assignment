@@ -6,7 +6,7 @@ import java.util.Map;
 import model.*;
 
 public class StudentRepository {
-    private final Map<Integer, Student> students = new HashMap<>();
+    private final Map<String, Student> students = new HashMap<>();
 
     public void addStudent(Student student) {
         if (students.containsKey(student.getEnrollment())) {
@@ -16,7 +16,7 @@ public class StudentRepository {
         }
     }
 
-    public Student getStudentByEnrollment(int enrollment) {
+    public Student getStudentByEnrollment(String enrollment) {
         if (!students.containsKey(enrollment)) {
             throw new IllegalArgumentException("Enrollment was not found");
         } else {

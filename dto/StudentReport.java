@@ -4,7 +4,7 @@ import model.Student;
 
 public class StudentReport {
     private final String name;
-    private final int enrollment;
+    private final String enrollment;
     private final String courseName;
     private final String courseCode;
 
@@ -24,7 +24,7 @@ public class StudentReport {
         return name;
     }
 
-    public int getEnrollment() {
+    public String getEnrollment() {
         return enrollment;
     }
 

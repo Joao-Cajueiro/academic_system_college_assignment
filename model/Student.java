@@ -4,10 +4,10 @@ import dto.StudentReport;
 
 public class Student extends User implements Authenticable, Reportable<StudentReport> {
     private String name;
-    private int enrollment;
+    private String enrollment;
     private Course course;
 
-    public Student(String name, int enrollment, Course course,
+    public Student(String name, String enrollment, Course course,
             String username, String password) {
         Role role = Role.STUDENT;
         super(username, role, password);
@@ -24,7 +24,7 @@ public class Student extends User implements Authenticable, Reportable<StudentRe
         this.name = name;
     }
 
-    public int getEnrollment() {
+    public String getEnrollment() {
         return enrollment;
     }
 

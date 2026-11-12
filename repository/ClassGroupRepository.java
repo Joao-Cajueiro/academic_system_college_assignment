@@ -29,10 +29,10 @@ public class ClassGroupRepository {
         return Map.copyOf(classGroups);
     }
 
-    public Optional<String> getClassGroupCodeForStudent(int enrollment) {
+    public Optional<String> getClassGroupCodeForStudent(String enrollment) {
         return classGroups.values().stream()
                 .filter(classGroup -> classGroup.getStudentList().stream()
-                        .anyMatch(student -> student.getEnrollment() == enrollment))
+                        .anyMatch(student -> student.getEnrollment().equals(enrollment)))
                 .map(ClassGroup::getCode)
                 .findFirst();
     }

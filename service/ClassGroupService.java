@@ -51,7 +51,7 @@ public class ClassGroupService {
 
     public ServiceResult<Void> addStudent(
             User user,
-            int studentEnrollment,
+            String studentEnrollment,
             String classGroupCode) {
 
         if (!isUserAuthorized(user, List.of(Role.ADMIN))) {
@@ -75,7 +75,7 @@ public class ClassGroupService {
 
     public ServiceResult<Void> removeStudent(
             User user,
-            int studentEnrollment,
+            String studentEnrollment,
             String classGroupCode) {
         if (!isUserAuthorized(user, List.of(Role.ADMIN))) {
             return new ServiceResult<>(false, "Unauthorized User", null);
@@ -120,7 +120,7 @@ public class ClassGroupService {
     public ServiceResult<ArrayList<Evaluation>> getStudentEvaluations(
             User user,
             String classGroupCode,
-            Optional<Integer> studentEnrollment) {
+            Optional<String> studentEnrollment) {
 
         if (!isUserAuthorized(user, List.of(Role.ADMIN, Role.TEACHER))) {
             return new ServiceResult<>(false, "Unauthorized User", null);
@@ -135,7 +135,7 @@ public class ClassGroupService {
 
             if (studentEnrollment.isPresent()) {
                 Stream<Evaluation> studentEvaluationStream = evaluations.stream()
-                        .filter(evaluation -> evaluation.getStudent().getEnrollment() == studentEnrollment.get());
+                        .filter(evaluation -> evaluation.getStudent().getEnrollment().equals(studentEnrollment.get()));
 
                 ArrayList<Evaluation> studentEvaluations = studentEvaluationStream
                         .collect(Collectors.toCollection(ArrayList::new));
@@ -156,7 +156,7 @@ public class ClassGroupService {
 
     public ServiceResult<String> getClassGroupCodeForStudent(
             User requester,
-            int studentEnrollment) {
+            String studentEnrollment) {
 
         if (!isUserAuthorized(requester, List.of(Role.ADMIN, Role.TEACHER, Role.STUDENT))) {
             return new ServiceResult<>(false, "Unauthorized User", null);
@@ -164,7 +164,7 @@ public class ClassGroupService {
         boolean isAdmin = requester.getRole() == Role.ADMIN;
         boolean isStudentViewingSelf = requester.getRole() == Role.STUDENT
                 && requester instanceof Student
-                && ((Student) requester).getEnrollment() == studentEnrollment;
+                && Objects.equals(((Student) requester).getEnrollment(), studentEnrollment);
         boolean isTeacher = requester.getRole() == Role.TEACHER && requester instanceof Teacher;
 
         if (!isAdmin && !isStudentViewingSelf && !isTeacher) {
@@ -195,7 +195,7 @@ public class ClassGroupService {
 
     public ServiceResult<List<Evaluation>> getEvaluationsForStudent(
             User requester,
-            int studentEnrollment) {
+            String studentEnrollment) {
         ServiceResult<String> classGroupCodeResult = getClassGroupCodeForStudent(requester, studentEnrollment);
         if (!classGroupCodeResult.getSuccess()) {
             return new ServiceResult<>(false, classGroupCodeResult.getMessage(), null);
@@ -205,7 +205,7 @@ public class ClassGroupService {
             ClassGroup classGroup = this.classGroupRepository.getClassGroupByCode(classGroupCodeResult.getData());
             List<Evaluation> evaluations = classGroup.getStudentEvaluations().stream()
                     .filter(evaluation -> evaluation.getStudent() != null
-                            && evaluation.getStudent().getEnrollment() == studentEnrollment)
+                            && evaluation.getStudent().getEnrollment().equals(studentEnrollment))
                     .collect(Collectors.toList());
             return new ServiceResult<>(true, "Student evaluations fetched successfully", evaluations);
         } catch (IllegalArgumentException e) {
@@ -225,9 +225,9 @@ public class ClassGroupService {
 
     }
 
-    private boolean isStudentEnrolled(ClassGroup classGroup, int studentEnrollment) {
+    private boolean isStudentEnrolled(ClassGroup classGroup, String studentEnrollment) {
         return classGroup.getStudentList().stream()
-                .anyMatch(student -> student.getEnrollment() == studentEnrollment);
+                .anyMatch(student -> student.getEnrollment().equals(studentEnrollment));
     }
 
     private boolean isUserAuthorized(User user, List<Role> authorizedRoles) {

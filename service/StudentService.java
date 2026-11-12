@@ -11,16 +11,16 @@ public class StudentService {
         this.studentRepository = studentRepository;
     }
 
-    private int generateEnrollment() {
+    private String generateEnrollment() {
         int yearPrefix = LocalDate.now().getYear() * 1000;
-        return this.studentRepository.getStudentQuantity() + 1 + yearPrefix;
+        return String.valueOf(this.studentRepository.getStudentQuantity() + 1 + yearPrefix);
     }
 
     public ServiceResult<Void> registerStudent(String name,
             String username,
             Course course,
             String password) {
-        int enrollment = generateEnrollment();
+        String enrollment = generateEnrollment();
         Student student = new Student(name, enrollment, course, username, password);
         try {
             this.studentRepository.addStudent(student);
@@ -30,7 +30,7 @@ public class StudentService {
         }
     }
 
-    public ServiceResult<Student> getStudent(int enrollment) {
+    public ServiceResult<Student> getStudent(String enrollment) {
         try {
             Student student = this.studentRepository.getStudentByEnrollment(enrollment);
             return new ServiceResult<>(true, "Student found successfully", student);

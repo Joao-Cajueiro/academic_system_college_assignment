@@ -5,7 +5,7 @@ public class Main {
     public static void main(String[] args) {
         Course ads = new InPersonCourse("Análise e Desenvolvimento de Sistemas", "ADS", 2200,
                 "2A");
-        Student student1 = new Student("João Victor", 20260001, ads,
+        Student student1 = new Student("João Victor", "20260001", ads,
                 "joaovictorcajueiro", "student1");
         Teacher teacher1 = new Teacher("Alan Turing", "Computer Science", "2026001",
                 "alan_turing", "teacher1");
