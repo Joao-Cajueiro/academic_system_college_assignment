@@ -38,7 +38,7 @@ public class Student extends User implements Authenticable, Reportable<StudentRe
 
     @Override
     public boolean authenticate(String inputPassword) {
-        return inputPassword.equals(this.getPassword());
+        return java.util.Objects.equals(inputPassword, this.getPassword());
     }
 
     @Override
