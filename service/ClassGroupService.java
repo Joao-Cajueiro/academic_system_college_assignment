@@ -213,6 +213,31 @@ public class ClassGroupService {
         }
     }
 
+    public ServiceResult<List<ClassGroup>> getClassGroupsForTeacher(
+            User requester,
+            String teacherRegistration) {
+
+        if (!isUserAuthorized(requester, List.of(Role.ADMIN, Role.TEACHER))) {
+            return new ServiceResult<>(false, "Unauthorized User", null);
+        }
+        if (requester.getRole() == Role.TEACHER
+                && (!(requester instanceof Teacher)
+                        || !Objects.equals(((Teacher) requester).getRegistration(), teacherRegistration))) {
+            return new ServiceResult<>(false, "Unauthorized User", null);
+        }
+
+        try {
+            Teacher teacher = this.teacherRepository.getTeacherByRegistration(teacherRegistration);
+            List<ClassGroup> classGroups = this.classGroupRepository.getClassGroups().values().stream()
+                    .filter(classGroup -> classGroup.getTeacher() != null
+                            && Objects.equals(classGroup.getTeacher().getRegistration(), teacher.getRegistration()))
+                    .collect(Collectors.toList());
+            return new ServiceResult<>(true, "Teacher class groups fetched successfully", classGroups);
+        } catch (IllegalArgumentException e) {
+            return new ServiceResult<>(false, e.getMessage(), null);
+        }
+    }
+
     private String generateClassGroupCode(String courseCode) {
         Map<String, ClassGroup> classGroups = this.classGroupRepository.getClassGroups();
         long courseCount = classGroups.values().stream()
