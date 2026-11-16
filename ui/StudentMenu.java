@@ -22,7 +22,7 @@ public class StudentMenu extends BaseMenu {
         boolean loggedIn = true;
 
         while (loggedIn) {
-            printHeader();
+            printHeader("Menu Principal");
             printOption("1. Meus Dados");
             printOption("2. Meu Curso");
             printOption("3. Sair");
@@ -38,24 +38,18 @@ public class StudentMenu extends BaseMenu {
     }
 
     private void showStudentProfile() {
-        ServiceResult<StudentReport> studentReportResult = this.reportService.generateStudentReport(
-                student.getEnrollment());
-        if (!studentReportResult.getSuccess()) {
-            printError(studentReportResult.getMessage());
-
-        } else {
-            StudentReport report = studentReportResult.getData();
-            printHeader();
-            printInfo("Name: " + report.getName());
-            printInfo("Enrollment: " + report.getEnrollment());
-            printInfo("Course: %s (%s)".formatted(report.getCourseName(), report.getCourseCode()));
-            System.out.println();
-            printOption("Press Enter to return to the main menu.");
-            getStringInput();
-        }
+        StudentReport report = student.generateReport();
+        printHeader("Student Profile");
+        printInfo("Name: " + report.getName());
+        printInfo("Enrollment: " + report.getEnrollment());
+        printInfo("Course: %s (%s)".formatted(report.getCourseName(), report.getCourseCode()));
+        System.out.println();
+        printOption("Press Enter to return to the main menu.");
+        getStringInput();
     }
 
     private void showStudentCourse() {
+        printHeader("My Course");
         ServiceResult<String> studentClassCodeResult = classGroupService.getClassGroupCodeForStudent(student,
                 student.getEnrollment());
         if (!studentClassCodeResult.getSuccess()) {
@@ -92,6 +86,7 @@ public class StudentMenu extends BaseMenu {
     }
 
     private void showStudentEvaluations(String classGroupCode) {
+        printHeader("My Evaluations");
         ServiceResult<List<EvaluationReport>> result = this.reportService.generateStudentEvaluationReport(
                 classGroupCode, student.getEnrollment());
         if (!result.getSuccess()) {
@@ -102,9 +97,10 @@ public class StudentMenu extends BaseMenu {
             printInfo("Evaluations for " + student.getName() + ":");
             for (int i = 0; i < result.getData().size(); i++) {
                 EvaluationReport evaluation = result.getData().get(i);
-                printInfo("%d. Grade: %.2f".formatted(
-                        i + 1,
-                        evaluation.getGrade()));
+                printInfo("%d. Date: XX/XX/XXXX".formatted(i + 1));
+                printInfo("  Subject: TO IMPLEMENT");
+                printInfo("  Grade: %.2f".formatted(evaluation.getGrade()));
+                printInfo("");
             }
             System.out.println();
         }

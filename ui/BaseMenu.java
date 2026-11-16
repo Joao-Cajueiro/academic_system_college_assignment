@@ -33,15 +33,19 @@ public abstract class BaseMenu {
         return this.scanner.nextLine();
     }
 
-    protected void printHeader() {
-        System.out.println(
-                "\n - - - - - - - - - - - - - - - - \n" +
-                        "EduConnect" +
-                        "\n - - - - - - - - - - - - - - - - \\n");
+    // TODO: Add Current Page indicator below header
+    protected void printHeader(String pageName) {
+        System.out.println();
+        System.out.println("- - - - - - - - - - - - - - - - -");
+        System.out.println("|          EduConnect           |");
+        System.out.println("- - - - - - - - - - - - - - - - -");
+        System.out.println("| Current page: %s".formatted(pageName));
+        System.out.println("- - - - - - - - - - - - - - - - -");
+
     }
 
     protected void printOption(String optionText) {
-        System.out.println("-> " + optionText);
+        System.out.println("|> " + optionText);
     }
 
     protected void printInfo(String infoText) {
@@ -49,6 +53,6 @@ public abstract class BaseMenu {
     }
 
     protected void printError(String errorMessage) {
-        System.out.println("?  " + errorMessage);
+        System.out.println("|?  " + errorMessage);
     }
 }

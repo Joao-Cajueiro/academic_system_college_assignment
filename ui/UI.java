@@ -1,9 +1,7 @@
 package ui;
 
-import java.util.List;
+import java.util.Optional;
 import java.util.Scanner;
-
-import dto.*;
 import service.*;
 import model.*;
 
@@ -12,7 +10,7 @@ public class UI extends BaseMenu {
     private final LoginService loginService;
 
     public UI(ReportService reportService, ClassGroupService classGroupService, LoginService loginService) {
-        super(reportService, classGroupService);
+        super(reportService, classGroupService, Optional.empty());
         this.loginService = loginService;
     }
 
@@ -47,7 +45,7 @@ public class UI extends BaseMenu {
     }
 
     private void showHomeMenu() {
-        printHeader();
+        printHeader("Home");
         printOption("1. Login");
         printOption("2. Exit");
     }
@@ -73,12 +71,12 @@ public class UI extends BaseMenu {
     }
 
     private String getIdentification() {
-        System.out.println("| Enter Identification (Enrollment or Registration):\n");
+        printOption("Enter Identification (Enrollment or Registration):\n");
         return this.scanner.nextLine();
     }
 
     private String getPassword() {
-        System.out.println("| Enter password:\n");
+        printOption("Enter password:\n");
         return this.scanner.nextLine();
     }
 }

@@ -15,6 +15,6 @@ public class AdminMenu extends BaseMenu {
     }
 
     protected void run() {
-
+        // TODO: Implement Admin functionalities
     }
 }

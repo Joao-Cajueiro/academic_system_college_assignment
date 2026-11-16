@@ -44,6 +44,8 @@ public class Main {
                 classGroupService.addStudent(admin, student.getEnrollment(), adsClass.getCode());
                 Evaluation eval = requireData(evaluationService.assignEvaluationResult(student, 9.8));
                 classGroupService.addEvaluation(admin, adsClass.getCode(), eval);
+                classGroupService.addEvaluation(admin, adsClass.getCode(),
+                                requireData(evaluationService.assignEvaluationResult(student, 8.7)));
 
                 ReportService reportService = new ReportService(
                                 courseRepository,

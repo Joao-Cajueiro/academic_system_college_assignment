@@ -244,7 +244,7 @@ public class ClassGroupService {
                 .filter(group -> group.getCourse().getCode().equals(courseCode)).count();
         int count = (int) (courseCount);
         int yearSufix = LocalDate.now().getYear();
-        String classGroupCode = courseCode + (count + 1) + yearSufix;
+        String classGroupCode = "%s-%d-%d".formatted(courseCode, count + 1, yearSufix);
 
         return classGroupCode;
 
