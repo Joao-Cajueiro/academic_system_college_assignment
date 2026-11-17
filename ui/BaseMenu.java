@@ -1,5 +1,7 @@
 package ui;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.Optional;
 import java.util.Scanner;
 import service.ReportService;
@@ -24,7 +26,7 @@ public abstract class BaseMenu {
             try {
                 return Integer.parseInt(this.scanner.nextLine());
             } catch (NumberFormatException e) {
-                System.out.println("| Please enter a valid number.");
+                printError("Please enter a valid number.");
             }
         }
     }
@@ -33,7 +35,20 @@ public abstract class BaseMenu {
         return this.scanner.nextLine();
     }
 
-    // TODO: Add Current Page indicator below header
+    protected LocalDate getDateInput() {
+        while (true) {
+            String input = this.scanner.nextLine();
+            if (input.matches("\\d{4}-\\d{2}-\\d{2}")) {
+                try {
+                    return LocalDate.parse(input);
+                } catch (DateTimeParseException e) {
+                    // Invalid calendar date; prompt again.
+                }
+            }
+            printError("Please enter a valid date in YYYY-MM-DD format.");
+        }
+    }
+
     protected void printHeader(String pageName) {
         System.out.println();
         System.out.println("- - - - - - - - - - - - - - - - -");

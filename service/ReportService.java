@@ -2,6 +2,7 @@ package service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import repository.*;
 import model.*;
 import dto.*;
@@ -53,11 +54,23 @@ public class ReportService {
     public ServiceResult<ClassGroupReport> getClassGroupReport(String classGroupCode) {
         try {
             ClassGroup classGroup = this.classGroupRepository.getClassGroupByCode(classGroupCode);
-            ClassGroupReport report = new ClassGroupReport(classGroup);
+            ClassGroupReport report = new ClassGroupReport(classGroup, createExamReports(classGroup));
 
             return new ServiceResult<>(true, "", report);
         } catch (IllegalArgumentException e) {
             return new ServiceResult<ClassGroupReport>(false, e.getMessage(), null);
+        }
+    }
+
+    public ServiceResult<List<ExamSummaryReport>> generateExamReportsForClassGroup(String classGroupCode) {
+        try {
+            ClassGroup classGroup = this.classGroupRepository.getClassGroupByCode(classGroupCode);
+            return new ServiceResult<>(
+                    true,
+                    "Generated exam reports successfully",
+                    createExamReports(classGroup));
+        } catch (IllegalArgumentException e) {
+            return new ServiceResult<>(false, e.getMessage(), null);
         }
     }
 
@@ -81,12 +94,13 @@ public class ReportService {
         try {
             ClassGroup classGroup = this.classGroupRepository.getClassGroupByCode(classGroupCode);
             Student student = this.studentRepository.getStudentByEnrollment(studentEnrollment);
-            List<Evaluation> evaluations = classGroup.getStudentEvaluations();
             List<EvaluationReport> evaluationReports = new ArrayList<>();
 
-            for (Evaluation evaluation : evaluations) {
-                if (evaluation.getStudent().getEnrollment().equals(student.getEnrollment())) {
-                    evaluationReports.add(new EvaluationReport(classGroupCode, evaluation));
+            for (Exam exam : classGroup.getExams()) {
+                for (Evaluation evaluation : exam.getEvaluations()) {
+                    if (evaluation.getStudent().getEnrollment().equals(student.getEnrollment())) {
+                        evaluationReports.add(new EvaluationReport(classGroupCode, exam, evaluation));
+                    }
                 }
             }
             return new ServiceResult<List<EvaluationReport>>(
@@ -96,6 +110,30 @@ public class ReportService {
         } catch (IllegalArgumentException e) {
             return new ServiceResult<List<EvaluationReport>>(false, e.getMessage(), null);
         }
+    }
+
+    public ServiceResult<List<EvaluationReport>> generateEvaluationReportsForExam(
+            String classGroupCode, int examCode) {
+        try {
+            ClassGroup classGroup = this.classGroupRepository.getClassGroupByCode(classGroupCode);
+            Exam exam = classGroup.getExamByCode(examCode);
+            List<EvaluationReport> evaluationReports = exam.getEvaluations().stream()
+                    .map(evaluation -> new EvaluationReport(classGroupCode, exam, evaluation))
+                    .toList();
+            return new ServiceResult<>(
+                    true,
+                    "Generated exam evaluation reports successfully",
+                    evaluationReports);
+        } catch (IllegalArgumentException e) {
+            return new ServiceResult<>(false, e.getMessage(), null);
+        }
+    }
+
+    private List<ExamSummaryReport> createExamReports(ClassGroup classGroup) {
+        return classGroup.getExamsByCode().entrySet().stream()
+                .sorted(Map.Entry.comparingByKey())
+                .map(entry -> new ExamSummaryReport(entry.getKey(), entry.getValue()))
+                .toList();
     }
 
 }

@@ -1,13 +1,18 @@
 package model;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 public class ClassGroup {
     private String code;
     private Teacher teacher;
     private Course course;
     private ArrayList<Student> studentList;
-    private ArrayList<Evaluation> studentEvaluations;
+    private final Map<Integer, Exam> exams;
+    private int nextExamCode;
 
     public String getCode() {
         return code;
@@ -41,8 +46,12 @@ public class ClassGroup {
         this.studentList = studentList;
     }
 
-    public ArrayList<Evaluation> getStudentEvaluations() {
-        return this.studentEvaluations;
+    public List<Exam> getExams() {
+        return List.copyOf(this.exams.values());
+    }
+
+    public Map<Integer, Exam> getExamsByCode() {
+        return Map.copyOf(this.exams);
     }
 
     public ClassGroup(String code, Teacher teacher, Course course) {
@@ -50,7 +59,8 @@ public class ClassGroup {
         this.teacher = teacher;
         this.course = course;
         this.studentList = new ArrayList<>();
-        this.studentEvaluations = new ArrayList<>();
+        this.exams = new LinkedHashMap<>();
+        this.nextExamCode = 1;
     }
 
     public void addStudent(Student student) {
@@ -61,12 +71,26 @@ public class ClassGroup {
         this.studentList.remove(student);
     }
 
-    public void addEvaluation(Evaluation evaluation) {
-        this.studentEvaluations.add(evaluation);
+    public int createExam(LocalDate date, String subject) {
+        if (this.studentList.isEmpty()) {
+            throw new IllegalArgumentException("Cannot create an exam for a class with no students.");
+        }
+        Exam exam = new Exam(date, subject, this.studentList);
+        int examCode = this.nextExamCode++;
+        this.exams.put(examCode, exam);
+        return examCode;
     }
 
-    public void removeEvaluation(Evaluation evaluation) {
-        this.studentEvaluations.remove(evaluation);
+    public Exam getExamByCode(int examCode) {
+        Exam exam = this.exams.get(examCode);
+        if (exam == null) {
+            throw new IllegalArgumentException("Exam code was not found");
+        }
+        return exam;
+    }
+
+    public void removeExam(int examCode) {
+        this.exams.remove(examCode);
     }
 
     public Summary getSummary() {

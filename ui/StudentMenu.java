@@ -97,9 +97,14 @@ public class StudentMenu extends BaseMenu {
             printInfo("Evaluations for " + student.getName() + ":");
             for (int i = 0; i < result.getData().size(); i++) {
                 EvaluationReport evaluation = result.getData().get(i);
-                printInfo("%d. Date: XX/XX/XXXX".formatted(i + 1));
-                printInfo("  Subject: TO IMPLEMENT");
-                printInfo("  Grade: %.2f".formatted(evaluation.getGrade()));
+                printInfo("%d. Date: %s".formatted(i + 1, evaluation.getDate()));
+                printInfo("  Subject: %s".formatted(evaluation.getSubject()));
+                printInfo("  Attendance: %s".formatted(
+                        evaluation.getAttendance() == null
+                                ? "Pending"
+                                : evaluation.getAttendance() ? "Present" : "Absent"));
+                printInfo("  Grade: %s".formatted(
+                        evaluation.getGrade() == null ? "Pending" : "%.2f".formatted(evaluation.getGrade())));
                 printInfo("");
             }
             System.out.println();

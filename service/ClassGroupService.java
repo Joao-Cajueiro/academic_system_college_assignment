@@ -1,13 +1,11 @@
 package service;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 import model.*;
 import repository.*;
@@ -93,62 +91,36 @@ public class ClassGroupService {
         }
     }
 
-    public ServiceResult<Void> addEvaluation(
-            User requester,
-            String classGroupCode,
-            Evaluation evaluation) {
-
+    public ServiceResult<Integer> createExam(
+            User requester, String classGroupCode, LocalDate date, String subject) {
         if (!isUserAuthorized(requester, List.of(Role.ADMIN, Role.TEACHER))) {
             return new ServiceResult<>(false, "Unauthorized User", null);
-        }
-        if (evaluation == null || evaluation.getStudent() == null) {
-            return new ServiceResult<>(false, "Evaluation and its student are required", null);
         }
 
         try {
             ClassGroup classGroup = this.classGroupRepository.getClassGroupByCode(classGroupCode);
-            if (!isStudentEnrolled(classGroup, evaluation.getStudent().getEnrollment())) {
-                return new ServiceResult<>(false, "Evaluation student is not enrolled in this class", null);
+            if (!isTeacherAssignedToClassGroup(requester, classGroup)) {
+                return new ServiceResult<>(false, "Unauthorized User", null);
             }
-            classGroup.addEvaluation(evaluation);
-            return new ServiceResult<>(true, "Evaluation added successfully", null);
+            int examCode = classGroup.createExam(date, subject);
+            return new ServiceResult<>(true, "Exam created successfully", examCode);
         } catch (IllegalArgumentException e) {
-            return new ServiceResult<>(false, e.getMessage(), null);
+            return new ServiceResult<Integer>(false, e.getMessage(), null);
         }
     }
 
-    public ServiceResult<ArrayList<Evaluation>> getStudentEvaluations(
-            User requester,
-            String classGroupCode,
-            Optional<String> studentEnrollment) {
-
+    public ServiceResult<Exam> getExamByCode(User requester, String classGroupCode, int examCode) {
         if (!isUserAuthorized(requester, List.of(Role.ADMIN, Role.TEACHER))) {
             return new ServiceResult<>(false, "Unauthorized User", null);
-        }
-        if (studentEnrollment == null) {
-            return new ServiceResult<>(false, "Student enrollment filter cannot be null", null);
         }
 
         try {
             ClassGroup classGroup = this.classGroupRepository.getClassGroupByCode(classGroupCode);
-            ArrayList<Evaluation> evaluations = classGroup.getStudentEvaluations();
-
-            if (studentEnrollment.isPresent()) {
-                Stream<Evaluation> studentEvaluationStream = evaluations.stream()
-                        .filter(evaluation -> evaluation.getStudent().getEnrollment().equals(studentEnrollment.get()));
-
-                ArrayList<Evaluation> studentEvaluations = studentEvaluationStream
-                        .collect(Collectors.toCollection(ArrayList::new));
-                return new ServiceResult<>(
-                        true,
-                        "Student evaluations fetched successfully",
-                        studentEvaluations);
-            } else {
-                return new ServiceResult<>(
-                        true,
-                        "Student evaluations fetched successfully",
-                        evaluations);
+            if (!isTeacherAssignedToClassGroup(requester, classGroup)) {
+                return new ServiceResult<>(false, "Unauthorized User", null);
             }
+            Exam exam = classGroup.getExamByCode(examCode);
+            return new ServiceResult<>(true, "Exam fetched successfully", exam);
         } catch (IllegalArgumentException e) {
             return new ServiceResult<>(false, e.getMessage(), null);
         }
@@ -188,26 +160,6 @@ public class ClassGroupService {
             }
 
             return new ServiceResult<>(true, "Student class group fetched successfully", classGroupCode.get());
-        } catch (IllegalArgumentException e) {
-            return new ServiceResult<>(false, e.getMessage(), null);
-        }
-    }
-
-    public ServiceResult<List<Evaluation>> getEvaluationsForStudent(
-            User requester,
-            String studentEnrollment) {
-        ServiceResult<String> classGroupCodeResult = getClassGroupCodeForStudent(requester, studentEnrollment);
-        if (!classGroupCodeResult.getSuccess()) {
-            return new ServiceResult<>(false, classGroupCodeResult.getMessage(), null);
-        }
-
-        try {
-            ClassGroup classGroup = this.classGroupRepository.getClassGroupByCode(classGroupCodeResult.getData());
-            List<Evaluation> evaluations = classGroup.getStudentEvaluations().stream()
-                    .filter(evaluation -> evaluation.getStudent() != null
-                            && evaluation.getStudent().getEnrollment().equals(studentEnrollment))
-                    .collect(Collectors.toList());
-            return new ServiceResult<>(true, "Student evaluations fetched successfully", evaluations);
         } catch (IllegalArgumentException e) {
             return new ServiceResult<>(false, e.getMessage(), null);
         }
@@ -257,5 +209,16 @@ public class ClassGroupService {
 
     private boolean isUserAuthorized(User user, List<Role> authorizedRoles) {
         return user != null && user.getRole() != null && authorizedRoles.contains(user.getRole());
+    }
+
+    private boolean isTeacherAssignedToClassGroup(User requester, ClassGroup classGroup) {
+        if (requester.getRole() != Role.TEACHER) {
+            return true;
+        }
+        return requester instanceof Teacher
+                && classGroup.getTeacher() != null
+                && Objects.equals(
+                        ((Teacher) requester).getRegistration(),
+                        classGroup.getTeacher().getRegistration());
     }
 }

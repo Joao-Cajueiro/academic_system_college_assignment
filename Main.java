@@ -1,3 +1,5 @@
+import java.time.LocalDate;
+
 import model.*;
 import repository.*;
 import service.*;
@@ -10,7 +12,7 @@ public class Main {
                 TeacherRepository teacherRepository = new TeacherRepository();
                 ClassGroupRepository classGroupRepository = new ClassGroupRepository();
 
-                EvaluationService evaluationService = new EvaluationService();
+                EvaluationService evaluationService = new EvaluationService(classGroupRepository);
                 CourseService courseService = new CourseService(courseRepository);
                 StudentService studentService = new StudentService(studentRepository);
                 TeacherService teacherService = new TeacherService(teacherRepository);
@@ -42,10 +44,21 @@ public class Main {
                                 classGroupService.registerClassGroup(admin, teacher.getRegistration(), ads.getCode()));
 
                 classGroupService.addStudent(admin, student.getEnrollment(), adsClass.getCode());
-                Evaluation eval = requireData(evaluationService.assignEvaluationResult(student, 9.8));
-                classGroupService.addEvaluation(admin, adsClass.getCode(), eval);
-                classGroupService.addEvaluation(admin, adsClass.getCode(),
-                                requireData(evaluationService.assignEvaluationResult(student, 8.7)));
+                int programmingExamCode = requireData(classGroupService.createExam(
+                                admin, adsClass.getCode(), LocalDate.now(), "Programming Fundamentals"));
+                Exam programmingExam = requireData(classGroupService.getExamByCode(
+                                admin, adsClass.getCode(), programmingExamCode));
+                Evaluation programmingEvaluation = programmingExam.getEvaluations().getFirst();
+                requireData(evaluationService.assignEvaluationResult(
+                                admin, adsClass.getCode(), programmingExamCode, programmingEvaluation, true, 9.8));
+
+                int dataStructuresExamCode = requireData(classGroupService.createExam(
+                                admin, adsClass.getCode(), LocalDate.now(), "Data Structures"));
+                Exam dataStructuresExam = requireData(classGroupService.getExamByCode(
+                                admin, adsClass.getCode(), dataStructuresExamCode));
+                Evaluation dataStructuresEvaluation = dataStructuresExam.getEvaluations().getFirst();
+                requireData(evaluationService.assignEvaluationResult(
+                                admin, adsClass.getCode(), dataStructuresExamCode, dataStructuresEvaluation, true, 8.7));
 
                 ReportService reportService = new ReportService(
                                 courseRepository,
@@ -53,7 +66,7 @@ public class Main {
                                 teacherRepository,
                                 classGroupRepository);
                 LoginService loginService = new LoginService(studentService, teacherService, admin);
-                UI ui = new UI(reportService, classGroupService, loginService);
+                UI ui = new UI(reportService, classGroupService, loginService, evaluationService);
 
                 ui.run();
         }

@@ -8,10 +8,16 @@ import model.*;
 public class UI extends BaseMenu {
     private final Scanner scanner = new Scanner(System.in);
     private final LoginService loginService;
+    private final EvaluationService evaluationService;
 
-    public UI(ReportService reportService, ClassGroupService classGroupService, LoginService loginService) {
+    public UI(
+            ReportService reportService,
+            ClassGroupService classGroupService,
+            LoginService loginService,
+            EvaluationService evaluationService) {
         super(reportService, classGroupService, Optional.empty());
         this.loginService = loginService;
+        this.evaluationService = evaluationService;
     }
 
     public void run() {
@@ -62,7 +68,8 @@ public class UI extends BaseMenu {
                 studentMenu.run();
                 break;
             case Role.TEACHER:
-                TeacherMenu teacherMenu = new TeacherMenu((Teacher) user, reportService, classGroupService);
+                TeacherMenu teacherMenu = new TeacherMenu(
+                        (Teacher) user, reportService, classGroupService, evaluationService);
                 teacherMenu.run();
                 break;
             default:
