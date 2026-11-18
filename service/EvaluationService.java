@@ -50,7 +50,7 @@ public class EvaluationService {
         } catch (IllegalArgumentException e) {
             return new ServiceResult<>(false, e.getMessage(), null);
         }
-        if (evaluation.hasAttendanceBeenRegistered()) {
+        if (evaluation.hasAttendanceBeenRegistered() && requester.getRole() != Role.ADMIN) {
             return new ServiceResult<>(false, "An assigned evaluation cannot be edited", null);
         }
         if (attendance == null) {
@@ -62,7 +62,10 @@ public class EvaluationService {
         if (!attendance && grade != null) {
             return new ServiceResult<>(false, "An absent student cannot receive a grade", null);
         }
-        if (!evaluation.recordResult(attendance, grade)) {
+        boolean recorded = evaluation.hasAttendanceBeenRegistered()
+                ? evaluation.editResult(attendance, grade)
+                : evaluation.recordResult(attendance, grade);
+        if (!recorded) {
             return new ServiceResult<>(false, "Grade must be between 0 and 10", null);
         }
 

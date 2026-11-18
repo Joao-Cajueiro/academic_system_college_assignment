@@ -24,6 +24,22 @@ public class ReportService {
         this.classGroupRepository = classGroupRepository;
     }
 
+    public CourseRepository getCourseRepository() {
+        return this.courseRepository;
+    }
+
+    public StudentRepository getStudentRepository() {
+        return this.studentRepository;
+    }
+
+    public TeacherRepository getTeacherRepository() {
+        return this.teacherRepository;
+    }
+
+    public ClassGroupRepository getClassGroupRepository() {
+        return this.classGroupRepository;
+    }
+
     public ServiceResult<CourseReport> generateCourseReport(String courseCode) {
         try {
             Course course = this.courseRepository.getCourseByCode(courseCode);
@@ -69,6 +85,28 @@ public class ReportService {
                     true,
                     "Generated exam reports successfully",
                     createExamReports(classGroup));
+        } catch (IllegalArgumentException e) {
+            return new ServiceResult<>(false, e.getMessage(), null);
+        }
+    }
+
+    public ServiceResult<List<Exam>> getExamsForClassGroup(User requester, String classGroupCode) {
+        if (requester == null
+                || requester.getRole() == null
+                || !List.of(Role.ADMIN, Role.TEACHER).contains(requester.getRole())) {
+            return new ServiceResult<>(false, "Unauthorized User", null);
+        }
+        try {
+            ClassGroup classGroup = this.classGroupRepository.getClassGroupByCode(classGroupCode);
+            if (requester.getRole() == Role.TEACHER
+                    && (!(requester instanceof Teacher)
+                            || classGroup.getTeacher() == null
+                            || !java.util.Objects.equals(
+                                    ((Teacher) requester).getRegistration(),
+                                    classGroup.getTeacher().getRegistration()))) {
+                return new ServiceResult<>(false, "Unauthorized User", null);
+            }
+            return new ServiceResult<>(true, "Exams fetched successfully", classGroup.getExams());
         } catch (IllegalArgumentException e) {
             return new ServiceResult<>(false, e.getMessage(), null);
         }

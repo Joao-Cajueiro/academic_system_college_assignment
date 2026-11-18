@@ -34,7 +34,9 @@ public class ClassGroupService {
             return new ServiceResult<>(false, "Unauthorized User", null);
         }
         try {
-            Teacher teacher = this.teacherRepository.getTeacherByRegistration(teacherRegistration);
+            Teacher teacher = teacherRegistration == null || teacherRegistration.isBlank()
+                    ? null
+                    : this.teacherRepository.getTeacherByRegistration(teacherRegistration);
             Course course = this.courseRepository.getCourseByCode(courseCode);
             String classGroupCode = generateClassGroupCode(courseCode);
             ClassGroup classGroup = new ClassGroup(classGroupCode, teacher, course);
@@ -42,6 +44,26 @@ public class ClassGroupService {
 
             return new ServiceResult<>(true, "Class Group registered successfully.", classGroup);
 
+        } catch (IllegalArgumentException e) {
+            return new ServiceResult<>(false, e.getMessage(), null);
+        }
+    }
+
+    public ServiceResult<Void> assignTeacherToClassGroup(
+            User requester,
+            String teacherRegistration,
+            String classGroupCode) {
+        if (!isUserAuthorized(requester, List.of(Role.ADMIN))) {
+            return new ServiceResult<>(false, "Unauthorized User", null);
+        }
+        try {
+            Teacher teacher = this.teacherRepository.getTeacherByRegistration(teacherRegistration);
+            ClassGroup classGroup = this.classGroupRepository.getClassGroupByCode(classGroupCode);
+            if (classGroup.getTeacher() != null) {
+                return new ServiceResult<>(false, "Class group already has an assigned teacher", null);
+            }
+            classGroup.setTeacher(teacher);
+            return new ServiceResult<>(true, "Teacher assigned to class group successfully", null);
         } catch (IllegalArgumentException e) {
             return new ServiceResult<>(false, e.getMessage(), null);
         }
@@ -121,6 +143,22 @@ public class ClassGroupService {
             }
             Exam exam = classGroup.getExamByCode(examCode);
             return new ServiceResult<>(true, "Exam fetched successfully", exam);
+        } catch (IllegalArgumentException e) {
+            return new ServiceResult<>(false, e.getMessage(), null);
+        }
+    }
+
+    public ServiceResult<List<Exam>> getExamsForClassGroup(User requester, String classGroupCode) {
+        if (!isUserAuthorized(requester, List.of(Role.ADMIN, Role.TEACHER))) {
+            return new ServiceResult<>(false, "Unauthorized User", null);
+        }
+
+        try {
+            ClassGroup classGroup = this.classGroupRepository.getClassGroupByCode(classGroupCode);
+            if (!isTeacherAssignedToClassGroup(requester, classGroup)) {
+                return new ServiceResult<>(false, "Unauthorized User", null);
+            }
+            return new ServiceResult<>(true, "Exams fetched successfully", classGroup.getExams());
         } catch (IllegalArgumentException e) {
             return new ServiceResult<>(false, e.getMessage(), null);
         }

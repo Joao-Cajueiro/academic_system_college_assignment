@@ -49,4 +49,17 @@ public class Evaluation {
         this.grade = grade;
         return true;
     }
+
+    public boolean editResult(Boolean attendance, Double grade) {
+        if (attendance == null
+                || (attendance && grade == null)
+                || (!attendance && grade != null)
+                || (grade != null && (!Double.isFinite(grade) || grade < 0 || grade > 10))) {
+            return false;
+        }
+
+        this.attendance = attendance;
+        this.grade = grade;
+        return true;
+    }
 }

@@ -27,4 +27,8 @@ public class TeacherRepository {
     public boolean hasTeacherRegistration(String registration) {
         return teachers.containsKey(registration);
     }
+
+    public Map<String, Teacher> getTeachers() {
+        return Map.copyOf(this.teachers);
+    }
 }

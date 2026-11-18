@@ -27,4 +27,8 @@ public class CourseRepository {
     public boolean hasCourseCode(String code) {
         return courses.containsKey(code);
     }
+
+    public Map<String, Course> getCourses() {
+        return Map.copyOf(this.courses);
+    }
 }

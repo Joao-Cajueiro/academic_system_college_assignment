@@ -27,4 +27,8 @@ public class StudentRepository {
     public int getStudentQuantity() {
         return this.students.size();
     }
+
+    public Map<String, Student> getStudents() {
+        return Map.copyOf(this.students);
+    }
 }
