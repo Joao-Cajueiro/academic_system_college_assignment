@@ -43,7 +43,7 @@ public class ReportService {
     public ServiceResult<CourseReport> generateCourseReport(String courseCode) {
         try {
             Course course = this.courseRepository.getCourseByCode(courseCode);
-            return new ServiceResult<>(true, "Generated course report successfully", course.generateReport());
+            return new ServiceResult<>(true, "Relatório do curso gerado com sucesso.", course.generateReport());
         } catch (IllegalArgumentException e) {
             return new ServiceResult<CourseReport>(false, e.getMessage(), null);
         }
@@ -52,7 +52,7 @@ public class ReportService {
     public ServiceResult<StudentReport> generateStudentReport(String studentEnrollment) {
         try {
             Student student = this.studentRepository.getStudentByEnrollment(studentEnrollment);
-            return new ServiceResult<>(true, "Generated student report successfully", student.generateReport());
+            return new ServiceResult<>(true, "Relatório do aluno gerado com sucesso.", student.generateReport());
         } catch (IllegalArgumentException e) {
             return new ServiceResult<StudentReport>(false, e.getMessage(), null);
         }
@@ -61,7 +61,7 @@ public class ReportService {
     public ServiceResult<TeacherReport> generateTeacherReport(String teacherRegistration) {
         try {
             Teacher teacher = this.teacherRepository.getTeacherByRegistration(teacherRegistration);
-            return new ServiceResult<>(true, "Generated teacher report successfully", teacher.generateReport());
+            return new ServiceResult<>(true, "Relatório do professor gerado com sucesso.", teacher.generateReport());
         } catch (IllegalArgumentException e) {
             return new ServiceResult<TeacherReport>(false, e.getMessage(), null);
         }
@@ -83,7 +83,7 @@ public class ReportService {
             ClassGroup classGroup = this.classGroupRepository.getClassGroupByCode(classGroupCode);
             return new ServiceResult<>(
                     true,
-                    "Generated exam reports successfully",
+                    "Relatórios das provas gerados com sucesso.",
                     createExamReports(classGroup));
         } catch (IllegalArgumentException e) {
             return new ServiceResult<>(false, e.getMessage(), null);
@@ -94,7 +94,7 @@ public class ReportService {
         if (requester == null
                 || requester.getRole() == null
                 || !List.of(Role.ADMIN, Role.TEACHER).contains(requester.getRole())) {
-            return new ServiceResult<>(false, "Unauthorized User", null);
+            return new ServiceResult<>(false, "Usuário não autorizado.", null);
         }
         try {
             ClassGroup classGroup = this.classGroupRepository.getClassGroupByCode(classGroupCode);
@@ -104,9 +104,9 @@ public class ReportService {
                             || !java.util.Objects.equals(
                                     ((Teacher) requester).getRegistration(),
                                     classGroup.getTeacher().getRegistration()))) {
-                return new ServiceResult<>(false, "Unauthorized User", null);
+                return new ServiceResult<>(false, "Usuário não autorizado.", null);
             }
-            return new ServiceResult<>(true, "Exams fetched successfully", classGroup.getExams());
+            return new ServiceResult<>(true, "Provas carregadas com sucesso.", classGroup.getExams());
         } catch (IllegalArgumentException e) {
             return new ServiceResult<>(false, e.getMessage(), null);
         }
@@ -120,7 +120,7 @@ public class ReportService {
             for (Student student : studentList) {
                 studentReports.add(new StudentReport(student));
             }
-            return new ServiceResult<>(true, "Generated student reports successfully", studentReports);
+            return new ServiceResult<>(true, "Relatórios dos alunos gerados com sucesso.", studentReports);
         } catch (IllegalArgumentException e) {
             return new ServiceResult<List<StudentReport>>(false, e.getMessage(), null);
         }
@@ -143,7 +143,7 @@ public class ReportService {
             }
             return new ServiceResult<List<EvaluationReport>>(
                     true,
-                    "Generated evaluation reports successfully",
+                    "Relatórios das avaliações gerados com sucesso.",
                     evaluationReports);
         } catch (IllegalArgumentException e) {
             return new ServiceResult<List<EvaluationReport>>(false, e.getMessage(), null);
@@ -160,7 +160,7 @@ public class ReportService {
                     .toList();
             return new ServiceResult<>(
                     true,
-                    "Generated exam evaluation reports successfully",
+                    "Relatórios das avaliações da prova gerados com sucesso.",
                     evaluationReports);
         } catch (IllegalArgumentException e) {
             return new ServiceResult<>(false, e.getMessage(), null);

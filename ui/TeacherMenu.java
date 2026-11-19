@@ -52,25 +52,25 @@ public class TeacherMenu extends BaseMenu {
                 case 3 -> promptForClassGroup(true);
                 case 4 -> promptForPendingExamClassGroup();
                 case 5 -> loggedIn = false;
-                default -> printError("Invalid option. Try again.");
+                default -> printError("Opção inválida. Tente novamente.");
             }
         }
     }
 
     protected void showTeacherProfile() {
         TeacherReport report = teacher.generateReport();
-        printHeader("Teacher Profile");
-        printInfo("Name: " + report.getName());
-        printInfo("Registration: " + report.getRegistration());
-        printInfo("Specialty: " + report.getSpecialty()
+        printHeader("Meus dados");
+        printInfo("Nome: " + report.getName());
+        printInfo("Registro: " + report.getRegistration());
+        printInfo("Especialidade: " + report.getSpecialty()
                 + " (" + report.getSpecialtyCode() + ")");
         System.out.println();
 
-        waitForEnter("Press Enter to return to the main menu.");
+        waitForEnter("Pressione Enter para voltar ao menu principal.");
     }
 
     protected void showTeacherClassGroups(List<ClassGroupReport> classGroupReports) {
-        printHeader("Class Groups for teacher");
+        printHeader("Turmas do professor");
         for (int i = 0; i < classGroupReports.size(); i++) {
             ClassGroupReport report = classGroupReports.get(i);
             printOption("%d. %s - %s".formatted(
@@ -93,15 +93,15 @@ public class TeacherMenu extends BaseMenu {
             List<ClassGroupReport> classGroupReports = result.getData();
 
             if (classGroupReports.isEmpty()) {
-                printInfo("No class groups found.");
-                waitForEnter("Press Enter to return to the main menu.");
+                printInfo("Nenhuma turma encontrada.");
+                waitForEnter("Pressione Enter para voltar ao menu principal.");
                 return;
             }
 
             showTeacherClassGroups(classGroupReports);
             String prompt = creatingExam
-                    ? "Select the class for the exam or enter 0 to return to the main menu:"
-                    : "Select a class to view details or enter 0 to return to the main menu:";
+                    ? "Selecione a turma para a prova ou digite 0 para voltar ao menu principal:"
+                    : "Selecione uma turma para ver os detalhes ou digite 0 para voltar ao menu principal:";
             int option = promptForMenuSelection(prompt, classGroupReports.size());
             if (option == 0) {
                 return;
@@ -110,8 +110,8 @@ public class TeacherMenu extends BaseMenu {
             ClassGroupReport selectedClassGroup = classGroupReports.get(option - 1);
             if (creatingExam) {
                 if (selectedClassGroup.getStudentAmount() == 0) {
-                    printError("Cannot create an exam for a class with no students.");
-                    waitForEnter("Press Enter to return to the main menu.");
+                    printError("Não é possível criar uma prova para uma turma sem alunos.");
+                    waitForEnter("Pressione Enter para voltar ao menu principal.");
                     return;
                 }
                 showCreateExamMenu(selectedClassGroup.getCode());
@@ -133,14 +133,14 @@ public class TeacherMenu extends BaseMenu {
                 .filter(classGroup -> !classGroup.getPendingExamCodes().isEmpty())
                 .toList();
         if (classGroupsWithPendingExams.isEmpty()) {
-            printInfo("No classes have pending exams.");
-            waitForEnter("Press Enter to return to the main menu.");
+            printInfo("Nenhuma turma possui provas pendentes.");
+            waitForEnter("Pressione Enter para voltar ao menu principal.");
             return;
         }
 
         showTeacherClassGroups(classGroupsWithPendingExams);
         int option = promptForMenuSelection(
-                "Select a class to assign grades or enter 0 to return to the main menu:",
+                "Selecione uma turma para lançar notas ou digite 0 para voltar ao menu principal:",
                 classGroupsWithPendingExams.size());
         if (option > 0) {
             showPendingExams(classGroupsWithPendingExams.get(option - 1));
@@ -162,7 +162,7 @@ public class TeacherMenu extends BaseMenu {
             }
             reports.add(reportResult.getData());
         }
-        return new ServiceResult<>(true, "Teacher class group reports generated successfully", reports);
+        return new ServiceResult<>(true, "Relatórios das turmas do professor gerados com sucesso.", reports);
     }
 
     protected void showClassGroupDetails(ClassGroupReport classGroupReport) {
@@ -176,29 +176,29 @@ public class TeacherMenu extends BaseMenu {
             }
             classGroupReport = reportResult.getData();
 
-            printHeader("Class Group Details");
+            printHeader("Detalhes da turma");
             printInfo("%s (%s)".formatted(
                     classGroupReport.getCourse().getName(),
                     classGroupReport.getCourse().getCode()));
-            printInfo("Teacher: " + (classGroupReport.getTeacher() == null
-                    ? "Not assigned"
+            printInfo("Professor: " + (classGroupReport.getTeacher() == null
+                    ? "Não atribuído"
                     : classGroupReport.getTeacher().getName()));
-            printInfo("Pending exams: " + classGroupReport.getPendingExamCodes().size());
-            printInfo("Completed exams: " + classGroupReport.getCompletedExamCodes().size());
-            printInfo("Students enrolled: " + classGroupReport.getStudentAmount());
+            printInfo("Provas pendentes: " + classGroupReport.getPendingExamCodes().size());
+            printInfo("Provas concluídas: " + classGroupReport.getCompletedExamCodes().size());
+            printInfo("Alunos matriculados: " + classGroupReport.getStudentAmount());
             System.out.println();
-            printOption("1. See pending exams");
-            printOption("2. See completed exams");
-            printOption("3. See students");
-            printOption("0. Return to class groups");
+            printOption("1. Ver provas pendentes");
+            printOption("2. Ver provas concluídas");
+            printOption("3. Ver alunos");
+            printOption("0. Voltar às turmas");
 
-            int option = promptForMenuSelection("Choose an option:", 3);
+            int option = promptForMenuSelection("Escolha uma opção:", 3);
             switch (option) {
                 case 1 -> showPendingExams(classGroupReport);
                 case 2 -> showCompletedExams(classGroupReport);
                 case 3 -> showClassGroupStudents(classGroupReport.getCode());
                 case 0 -> viewingDetails = false;
-                default -> throw new IllegalStateException("Unexpected menu selection");
+                default -> throw new IllegalStateException("Opção de menu inesperada.");
             }
         }
     }
@@ -224,32 +224,32 @@ public class TeacherMenu extends BaseMenu {
                         ? classGroupReport.getPendingExamCodes().contains(report.getExamCode())
                         : classGroupReport.getCompletedExamCodes().contains(report.getExamCode()))
                 .toList();
-        String header = pending ? "Pending Exams" : "Completed Exams";
+        String header = pending ? "Provas pendentes" : "Provas concluídas";
         if (exams.isEmpty()) {
             printHeader(header);
-            printInfo("No %s exams.".formatted(pending ? "pending" : "completed"));
-            waitForEnter("Press Enter to return to Class Group Details.");
+            printInfo("Nenhuma prova %s.".formatted(pending ? "pendente" : "concluída"));
+            waitForEnter("Pressione Enter para voltar aos detalhes da turma.");
             return;
         }
 
         printHeader(header);
         for (int i = 0; i < exams.size(); i++) {
             ExamSummaryReport report = exams.get(i);
-            String summary = "%d. Exam code: %d | Date: %s | Subject: %s | Students: %d".formatted(
+            String summary = "%d. Código da prova: %d | Data: %s | Disciplina: %s | Alunos: %d".formatted(
                     i + 1,
                     report.getExamCode(),
                     report.getDate(),
                     report.getSubject(),
                     report.getAssignedStudentAmount());
             if (pending) {
-                summary += " | Pending: %d".formatted(report.getPendingStudentAmount());
+                summary += " | Pendentes: %d".formatted(report.getPendingStudentAmount());
             }
             printOption(summary);
         }
         int option = promptForMenuSelection(
                 pending
-                        ? "Select an exam to continue grading or enter 0 to go back:"
-                        : "Select an exam to see details or enter 0 to go back:",
+                        ? "Selecione uma prova para continuar o lançamento de notas ou digite 0 para voltar:"
+                        : "Selecione uma prova para ver os detalhes ou digite 0 para voltar:",
                 exams.size());
         if (option > 0) {
             ExamSummaryReport selectedExam = exams.get(option - 1);
@@ -269,16 +269,16 @@ public class TeacherMenu extends BaseMenu {
             return;
         }
 
-        printHeader("Completed Exam Details");
-        printInfo("Date: " + examReport.getDate());
-        printInfo("Subject: " + examReport.getSubject());
+        printHeader("Detalhes da prova concluída");
+        printInfo("Data: " + examReport.getDate());
+        printInfo("Disciplina: " + examReport.getSubject());
         for (EvaluationReport evaluation : result.getData()) {
-            printInfo("%s | Attendance: %s | Grade: %s".formatted(
+            printInfo("%s | Presença: %s | Nota: %s".formatted(
                     evaluation.getStudentName(),
-                    Boolean.TRUE.equals(evaluation.getAttendance()) ? "Present" : "Absent",
-                    evaluation.getGrade() == null ? "N/A" : "%.2f".formatted(evaluation.getGrade())));
+                    Boolean.TRUE.equals(evaluation.getAttendance()) ? "Presente" : "Ausente",
+                    evaluation.getGrade() == null ? "N/D" : "%.2f".formatted(evaluation.getGrade())));
         }
-        waitForEnter("Press Enter to return to Class Group Details.");
+        waitForEnter("Pressione Enter para voltar aos detalhes da turma.");
     }
 
     private int promptForMenuSelection(String prompt, int itemCount) {
@@ -288,7 +288,7 @@ public class TeacherMenu extends BaseMenu {
             if (option >= 0 && option <= itemCount) {
                 return option;
             }
-            printError("Enter a number from 0 to %d.".formatted(itemCount));
+            printError("Digite um número entre 0 e %d.".formatted(itemCount));
         }
     }
 
@@ -301,21 +301,21 @@ public class TeacherMenu extends BaseMenu {
 
         List<StudentReport> reports = result.getData();
         if (reports.isEmpty()) {
-            printHeader("Class group - %s".formatted(classGroupCode));
-            printInfo("No students are enrolled in this class.");
-            waitForEnter("Press Enter to return to Class Group Details.");
+            printHeader("Turma - %s".formatted(classGroupCode));
+            printInfo("Nenhum aluno está matriculado nesta turma.");
+            waitForEnter("Pressione Enter para voltar aos detalhes da turma.");
             return;
         }
 
         boolean viewingStudents = true;
         while (viewingStudents) {
-            printHeader("Class group - %s".formatted(classGroupCode));
+            printHeader("Turma - %s".formatted(classGroupCode));
             for (int i = 0; i < reports.size(); i++) {
                 StudentReport student = reports.get(i);
                 printOption("%d. %s (%s)".formatted(i + 1, student.getName(), student.getEnrollment()));
             }
             int option = promptForMenuSelection(
-                    "Select a student to view evaluations or enter 0 to go back:",
+                    "Selecione um aluno para ver as avaliações ou digite 0 para voltar:",
                     reports.size());
             if (option == 0) {
                 viewingStudents = false;
@@ -326,7 +326,7 @@ public class TeacherMenu extends BaseMenu {
     }
 
     protected void viewStudentEvaluations(String studentEnrollment) {
-        printHeader("Student Evaluations");
+        printHeader("Avaliações do aluno");
         ServiceResult<String> classGroupCodeResult = classGroupService.getClassGroupCodeForStudent(
                 teacher, studentEnrollment);
         if (!classGroupCodeResult.getSuccess()) {
@@ -341,32 +341,32 @@ public class TeacherMenu extends BaseMenu {
                 String studentName = evaluations.isEmpty()
                         ? studentEnrollment
                         : evaluations.getFirst().getStudentName();
-                printInfo("Evaluations for: " + studentName);
+                printInfo("Avaliações de: " + studentName);
                 for (int i = 0; i < evaluations.size(); i++) {
                     EvaluationReport evaluation = evaluations.get(i);
-                    printInfo("%d. Date: %s".formatted(i + 1, evaluation.getDate()));
-                    printInfo("  Subject: %s".formatted(evaluation.getSubject()));
-                    printInfo("  Attendance: %s".formatted(
+                    printInfo("%d. Data: %s".formatted(i + 1, evaluation.getDate()));
+                    printInfo("  Disciplina: %s".formatted(evaluation.getSubject()));
+                    printInfo("  Presença: %s".formatted(
                             evaluation.getAttendance() == null
-                                    ? "Pending"
-                                    : evaluation.getAttendance() ? "Present" : "Absent"));
-                    printInfo("  Grade: %s".formatted(
-                            evaluation.getGrade() == null ? "Pending" : "%.2f".formatted(evaluation.getGrade())));
+                                    ? "Pendente"
+                                    : evaluation.getAttendance() ? "Presente" : "Ausente"));
+                    printInfo("  Nota: %s".formatted(
+                            evaluation.getGrade() == null ? "Pendente" : "%.2f".formatted(evaluation.getGrade())));
                     printInfo("");
                 }
                 if (evaluations.isEmpty()) {
-                    printInfo("No evaluations found for this student.");
+                    printInfo("Nenhuma avaliação encontrada para este aluno.");
                 }
             }
-            waitForEnter("Press Enter to return to the student list.");
+            waitForEnter("Pressione Enter para voltar à lista de alunos.");
         }
     }
 
     protected void showCreateExamMenu(String classGroupCode) {
-        printHeader("Create new exam");
-        printOption("Enter the exam's date (YYYY-mm-yy)");
+        printHeader("Criar prova");
+        printOption("Digite a data da prova (AAAA-MM-DD)");
         LocalDate examDate = getDateInput();
-        printOption("Enter the exam's subject");
+        printOption("Digite a disciplina da prova");
         String examSubject = getStringInput();
 
         ServiceResult<Integer> result = classGroupService.createExam(teacher, classGroupCode, examDate, examSubject);
@@ -375,9 +375,9 @@ public class TeacherMenu extends BaseMenu {
             printError(result.getMessage());
         } else {
             printInfo(result.getMessage());
-            printInfo("Exam code: " + result.getData());
+            printInfo("Código da prova: " + result.getData());
             printInfo("");
-            waitForEnter("Press Enter to return to the main menu.");
+            waitForEnter("Pressione Enter para voltar ao menu principal.");
         }
     }
 
@@ -395,34 +395,34 @@ public class TeacherMenu extends BaseMenu {
             List<Evaluation> pendingEvaluations = exam.getEvaluations().stream()
                     .filter(Evaluation::isPending)
                     .toList();
-            printHeader("Grading - Exam %d".formatted(examCode));
-            printInfo("Date: " + exam.getDate());
-            printInfo("Subject: " + exam.getSubject());
+            printHeader("Lançamento de notas - Prova %d".formatted(examCode));
+            printInfo("Data: " + exam.getDate());
+            printInfo("Disciplina: " + exam.getSubject());
             if (pendingEvaluations.isEmpty()) {
-                printInfo("This exam has no pending evaluations.");
-                waitForEnter("Press Enter to return to Class Group Details.");
+                printInfo("Esta prova não possui avaliações pendentes.");
+                waitForEnter("Pressione Enter para voltar aos detalhes da turma.");
                 return;
             }
 
             for (int i = 0; i < pendingEvaluations.size(); i++) {
                 Evaluation evaluation = pendingEvaluations.get(i);
                 String status = evaluation.getAttendance() == null
-                        ? "Attendance not recorded"
-                        : "Present, grade pending";
+                        ? "Presença não registrada"
+                        : "Presente, nota pendente";
                 printOption("%d. %s (%s)".formatted(
                         i + 1,
                         evaluation.getStudent().getName(),
                         status));
             }
             int selectedEvaluation = promptForMenuSelection(
-                    "Select a student to grade or enter 0 to return:",
+                    "Selecione um aluno para lançar a nota ou digite 0 para voltar:",
                     pendingEvaluations.size());
             if (selectedEvaluation == 0) {
                 return;
             }
 
             int attendanceOption = promptForMenuSelection(
-                    "1. Present  2. Absent  (0 to cancel)",
+                    "1. Presente  2. Ausente  (0 para cancelar)",
                     2);
             if (attendanceOption == 0) {
                 continue;
@@ -448,7 +448,7 @@ public class TeacherMenu extends BaseMenu {
 
     private Double promptForGrade() {
         while (true) {
-            printOption("Enter a grade from 0 to 10:");
+            printOption("Digite uma nota de 0 a 10:");
             String input = getStringInput();
             try {
                 double grade = Double.parseDouble(input);
@@ -458,13 +458,8 @@ public class TeacherMenu extends BaseMenu {
             } catch (NumberFormatException ignored) {
                 // Prompt again for an invalid numeric grade.
             }
-            printError("Grade must be a number from 0 to 10.");
+            printError("A nota deve ser um número de 0 a 10.");
         }
-    }
-
-    private void waitForEnter(String prompt) {
-        printOption(prompt);
-        getStringInput();
     }
 
 }

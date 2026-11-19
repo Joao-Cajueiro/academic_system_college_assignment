@@ -38,7 +38,7 @@ public class ClassGroup {
     public void setCourse(Course course) {
         if (this.teacher != null && course != null && this.teacher.getSpecialty() != null
                 && !course.getCode().equals(this.teacher.getSpecialty().getCode())) {
-            throw new IllegalArgumentException("Teacher specialty must match the class group course");
+            throw new IllegalArgumentException("A especialidade do professor deve corresponder ao curso da turma.");
         }
         this.course = course;
     }
@@ -75,7 +75,7 @@ public class ClassGroup {
         }
         if (this.course == null || teacher.getSpecialty() == null
                 || !this.course.getCode().equals(teacher.getSpecialty().getCode())) {
-            throw new IllegalArgumentException("Teacher specialty must match the class group course");
+            throw new IllegalArgumentException("A especialidade do professor deve corresponder ao curso da turma.");
         }
     }
 
@@ -89,7 +89,7 @@ public class ClassGroup {
 
     public int createExam(LocalDate date, String subject) {
         if (this.studentList.isEmpty()) {
-            throw new IllegalArgumentException("Cannot create an exam for a class with no students.");
+            throw new IllegalArgumentException("Não é possível criar uma prova para uma turma sem alunos.");
         }
         Exam exam = new Exam(date, subject, this.studentList);
         int examCode = this.nextExamCode++;
@@ -100,7 +100,7 @@ public class ClassGroup {
     public Exam getExamByCode(int examCode) {
         Exam exam = this.exams.get(examCode);
         if (exam == null) {
-            throw new IllegalArgumentException("Exam code was not found");
+            throw new IllegalArgumentException("O código da prova não foi encontrado.");
         }
         return exam;
     }
@@ -118,8 +118,8 @@ public class ClassGroup {
     public void printSummary() {
         Summary summary = getSummary();
         System.out.println(
-                "Summary for class " + summary.classCode + "\nTeacher: " + summary.groupTeacher.getName()
-                        + "\nCourse: " + summary.groupCourse.getName() + "\nTotal Students: " + summary.totalStudents);
+                "Resumo da turma " + summary.classCode + "\nProfessor: " + summary.groupTeacher.getName()
+                        + "\nCurso: " + summary.groupCourse.getName() + "\nTotal de alunos: " + summary.totalStudents);
     }
 
     private class Summary {

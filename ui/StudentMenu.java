@@ -36,24 +36,23 @@ public class StudentMenu extends BaseMenu {
                 case 1 -> showStudentProfile();
                 case 2 -> showStudentCourse();
                 case 3 -> loggedIn = false;
-                default -> printError("Invalid option. Try again.");
+                default -> printError("Opção inválida. Tente novamente.");
             }
         }
     }
 
     private void showStudentProfile() {
         StudentReport report = student.generateReport();
-        printHeader("Student Profile");
-        printInfo("Name: " + report.getName());
-        printInfo("Enrollment: " + report.getEnrollment());
-        printInfo("Course: %s (%s)".formatted(report.getCourseName(), report.getCourseCode()));
+        printHeader("Meus dados");
+        printInfo("Nome: " + report.getName());
+        printInfo("Matrícula: " + report.getEnrollment());
+        printInfo("Curso: %s (%s)".formatted(report.getCourseName(), report.getCourseCode()));
         System.out.println();
-        printOption("Press Enter to return to the main menu.");
-        getStringInput();
+        waitForEnter("Pressione Enter para voltar ao menu principal.");
     }
 
     private void showStudentCourse() {
-        printHeader("My Course");
+        printHeader("Meu curso");
         ServiceResult<String> studentClassCodeResult = classGroupService.getClassGroupCodeForStudent(student,
                 student.getEnrollment());
         if (!studentClassCodeResult.getSuccess()) {
@@ -66,23 +65,23 @@ public class StudentMenu extends BaseMenu {
                 printError(classGroupReportResult.getMessage());
             } else {
                 ClassGroupReport studentClassReport = classGroupReportResult.getData();
-                printInfo("Class Group Code: " + studentClassReport.getCode());
-                printInfo("Course: " + studentClassReport.getCourse().getName()
+                printInfo("Código da turma: " + studentClassReport.getCode());
+                printInfo("Curso: " + studentClassReport.getCourse().getName()
                         + " (" + studentClassReport.getCourse().getCode() + ")");
-                printInfo("Study Load: %dh".formatted(studentClassReport.getCourse().getStudyLoad()));
-                printInfo("Teacher: " + studentClassReport.getTeacher().getName());
+                printInfo("Carga horária: %dh".formatted(studentClassReport.getCourse().getStudyLoad()));
+                printInfo("Professor: " + studentClassReport.getTeacher().getName());
                 System.out.println();
 
                 boolean viewingClass = true;
                 while (viewingClass) {
-                    printOption("1. See evaluations");
-                    printOption("2. Go back");
+                    printOption("1. Ver avaliações");
+                    printOption("2. Voltar");
                     int option = getIntegerInput();
 
                     switch (option) {
                         case 1 -> showStudentEvaluations(studentClassCode);
                         case 2 -> viewingClass = false;
-                        default -> printError("Invalid option. Try again.");
+                        default -> printError("Opção inválida. Tente novamente.");
                     }
                 }
             }
@@ -90,31 +89,30 @@ public class StudentMenu extends BaseMenu {
     }
 
     private void showStudentEvaluations(String classGroupCode) {
-        printHeader("My Evaluations");
+        printHeader("Minhas avaliações");
         ServiceResult<List<EvaluationReport>> result = this.reportService.generateStudentEvaluationReport(
                 classGroupCode, student.getEnrollment());
         if (!result.getSuccess()) {
             printError(result.getMessage());
         } else if (result.getData().isEmpty()) {
-            printInfo("No evaluations found for this class group.");
+            printInfo("Nenhuma avaliação encontrada para esta turma.");
         } else {
-            printInfo("Evaluations for " + student.getName() + ":");
+            printInfo("Avaliações de " + student.getName() + ":");
             for (int i = 0; i < result.getData().size(); i++) {
                 EvaluationReport evaluation = result.getData().get(i);
-                printInfo("%d. Date: %s".formatted(i + 1, evaluation.getDate()));
-                printInfo("  Subject: %s".formatted(evaluation.getSubject()));
-                printInfo("  Attendance: %s".formatted(
+                printInfo("%d. Data: %s".formatted(i + 1, evaluation.getDate()));
+                printInfo("  Disciplina: %s".formatted(evaluation.getSubject()));
+                printInfo("  Presença: %s".formatted(
                         evaluation.getAttendance() == null
-                                ? "Pending"
-                                : evaluation.getAttendance() ? "Present" : "Absent"));
-                printInfo("  Grade: %s".formatted(
-                        evaluation.getGrade() == null ? "Pending" : "%.2f".formatted(evaluation.getGrade())));
+                                ? "Pendente"
+                                : evaluation.getAttendance() ? "Presente" : "Ausente"));
+                printInfo("  Nota: %s".formatted(
+                        evaluation.getGrade() == null ? "Pendente" : "%.2f".formatted(evaluation.getGrade())));
                 printInfo("");
             }
             System.out.println();
         }
 
-        printOption("Press Enter to return to the class options.");
-        getStringInput();
+        waitForEnter("Pressione Enter para voltar às opções da turma.");
     }
 }

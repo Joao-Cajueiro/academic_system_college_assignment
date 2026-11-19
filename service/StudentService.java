@@ -24,7 +24,7 @@ public class StudentService {
         Student student = new Student(name, enrollment, course, username, password);
         try {
             this.studentRepository.addStudent(student);
-            return new ServiceResult<>(true, "Student registered successfully", student);
+            return new ServiceResult<>(true, "Aluno cadastrado com sucesso.", student);
         } catch (IllegalArgumentException e) {
             return new ServiceResult<>(false, e.getMessage(), null);
         }
@@ -33,7 +33,7 @@ public class StudentService {
     public ServiceResult<Student> getStudent(String enrollment) {
         try {
             Student student = this.studentRepository.getStudentByEnrollment(enrollment);
-            return new ServiceResult<>(true, "Student found successfully", student);
+            return new ServiceResult<>(true, "Aluno encontrado com sucesso.", student);
         } catch (IllegalArgumentException e) {
             return new ServiceResult<>(false, e.getMessage(), null);
         }

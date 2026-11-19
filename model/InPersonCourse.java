@@ -11,6 +11,6 @@ public class InPersonCourse extends Course {
     @Override
     public void printCourseDetails() {
         super.printCourseDetails();
-        System.out.println("Classroom: " + this.classroom);
+        System.out.println("Sala: " + this.classroom);
     }
 }

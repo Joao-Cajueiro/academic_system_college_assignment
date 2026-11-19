@@ -11,7 +11,7 @@ public class ClassGroupRepository {
 
     public void addClassGroup(ClassGroup classGroup) {
         if (classGroups.containsKey(classGroup.getCode())) {
-            throw new IllegalArgumentException("Class code already exists");
+            throw new IllegalArgumentException("O código da turma já existe.");
         } else {
             classGroups.put(classGroup.getCode(), classGroup);
         }
@@ -19,7 +19,7 @@ public class ClassGroupRepository {
 
     public ClassGroup getClassGroupByCode(String code) {
         if (!classGroups.containsKey(code)) {
-            throw new IllegalArgumentException("Class code was not found");
+            throw new IllegalArgumentException("O código da turma não foi encontrado.");
         } else {
             return classGroups.get(code);
         }

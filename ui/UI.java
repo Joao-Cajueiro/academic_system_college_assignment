@@ -40,7 +40,7 @@ public class UI extends BaseMenu {
                     uiRunning = false;
                     break;
                 default:
-                    printError("Invalid option. Try again.\n");
+                    printError("Opção inválida. Tente novamente.\n");
             }
         }
     }
@@ -51,6 +51,7 @@ public class UI extends BaseMenu {
         ServiceResult<User> loginResult = loginService.login(identification, password);
         if (!loginResult.getSuccess()) {
             printError(loginResult.getMessage());
+            waitForEnter("Pressione Enter para continuar.");
         } else {
             User user = loginResult.getData();
             runMenuFor(user);
@@ -58,9 +59,9 @@ public class UI extends BaseMenu {
     }
 
     private void showHomeMenu() {
-        printHeader("Home");
-        printOption("1. Login");
-        printOption("2. Exit");
+        printHeader("Início");
+        printOption("1. Entrar");
+        printOption("2. Sair");
     }
 
     private void runMenuFor(User user) {
@@ -94,12 +95,12 @@ public class UI extends BaseMenu {
     }
 
     private String getIdentification() {
-        printOption("Enter Identification (Enrollment or Registration):\n");
+        printOption("Digite sua identificação (matrícula ou registro):\n");
         return this.scanner.nextLine();
     }
 
     private String getPassword() {
-        printOption("Enter password:\n");
+        printOption("Digite sua senha:\n");
         return this.scanner.nextLine();
     }
 }

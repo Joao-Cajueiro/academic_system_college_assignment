@@ -12,7 +12,7 @@ public class Teacher extends User implements Authenticable, Reportable<TeacherRe
         Role role = Role.TEACHER;
         super(username, role, password);
         if (specialty == null) {
-            throw new IllegalArgumentException("Teacher specialty course is required");
+            throw new IllegalArgumentException("O curso de especialidade do professor é obrigatório.");
         }
         this.name = name;
         this.specialty = specialty;
@@ -33,7 +33,7 @@ public class Teacher extends User implements Authenticable, Reportable<TeacherRe
 
     public void setSpecialty(Course specialty) {
         if (specialty == null) {
-            throw new IllegalArgumentException("Teacher specialty course is required");
+            throw new IllegalArgumentException("O curso de especialidade do professor é obrigatório.");
         }
         this.specialty = specialty;
     }

@@ -22,13 +22,22 @@ public abstract class BaseMenu {
             try {
                 return Integer.parseInt(this.scanner.nextLine());
             } catch (NumberFormatException e) {
-                printError("Please enter a valid number.");
+                printError("Digite um número válido.");
             }
         }
     }
 
     protected String getStringInput() {
         return this.scanner.nextLine();
+    }
+
+    protected void waitForEnter() {
+        waitForEnter("Pressione Enter para continuar.");
+    }
+
+    protected void waitForEnter(String prompt) {
+        printOption(prompt);
+        getStringInput();
     }
 
     protected LocalDate getDateInput() {
@@ -41,7 +50,7 @@ public abstract class BaseMenu {
                     // Invalid calendar date; prompt again.
                 }
             }
-            printError("Please enter a valid date in YYYY-MM-DD format.");
+            printError("Digite uma data válida no formato AAAA-MM-DD.");
         }
     }
 
@@ -50,7 +59,7 @@ public abstract class BaseMenu {
         System.out.println("- - - - - - - - - - - - - - - - -");
         System.out.println("|          EduConnect           |");
         System.out.println("- - - - - - - - - - - - - - - - -");
-        System.out.println("| Current page: %s".formatted(pageName));
+        System.out.println("| Página atual: %s".formatted(pageName));
         System.out.println("- - - - - - - - - - - - - - - - -");
 
     }

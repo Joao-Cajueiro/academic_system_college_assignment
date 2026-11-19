@@ -7,7 +7,7 @@ public class Evaluation {
 
     public Evaluation(Student student) {
         if (student == null) {
-            throw new IllegalArgumentException("Evaluation student is required.");
+            throw new IllegalArgumentException("O aluno da avaliação é obrigatório.");
         }
         this.student = student;
         this.attendance = null;

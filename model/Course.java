@@ -39,7 +39,7 @@ public abstract class Course implements Reportable<CourseReport> {
 
     public void printCourseDetails() {
         System.out.println(
-                this.getName() + " - " + this.getCode() + "\nStudy Load: " + this.getStudyLoad() + "h");
+                this.getName() + " - " + this.getCode() + "\nCarga horária: " + this.getStudyLoad() + "h");
     }
 
     @Override

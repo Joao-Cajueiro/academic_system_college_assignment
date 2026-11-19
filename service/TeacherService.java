@@ -17,16 +17,16 @@ public class TeacherService {
             String username,
             String password) {
         if (specialty == null) {
-            return new ServiceResult<>(false, "Teacher specialty course is required", null);
+            return new ServiceResult<>(false, "O curso de especialidade do professor é obrigatório.", null);
         }
         if (this.teacherRepository.hasTeacherRegistration(registration)) {
-            return new ServiceResult<>(false, "Teacher registration already exists", null);
+            return new ServiceResult<>(false, "O registro do professor já existe.", null);
         }
 
         Teacher teacher = new Teacher(name, specialty, registration, username, password);
         try {
             this.teacherRepository.addTeacher(teacher);
-            return new ServiceResult<>(true, "Teacher registered successfully", teacher);
+            return new ServiceResult<>(true, "Professor cadastrado com sucesso.", teacher);
         } catch (IllegalArgumentException e) {
             return new ServiceResult<>(false, e.getMessage(), null);
         }
@@ -35,7 +35,7 @@ public class TeacherService {
     public ServiceResult<Teacher> getTeacher(String registration) {
         try {
             Teacher teacher = this.teacherRepository.getTeacherByRegistration(registration);
-            return new ServiceResult<>(true, "Teacher found successfully", teacher);
+            return new ServiceResult<>(true, "Professor encontrado com sucesso.", teacher);
         } catch (IllegalArgumentException e) {
             return new ServiceResult<>(false, e.getMessage(), null);
         }

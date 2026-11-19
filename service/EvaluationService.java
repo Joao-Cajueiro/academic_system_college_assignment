@@ -28,10 +28,10 @@ public class EvaluationService {
         if (requester == null
                 || requester.getRole() == null
                 || !List.of(Role.ADMIN, Role.TEACHER).contains(requester.getRole())) {
-            return new ServiceResult<>(false, "Unauthorized User", null);
+            return new ServiceResult<>(false, "Usuário não autorizado.", null);
         }
         if (evaluation == null) {
-            return new ServiceResult<>(false, "Evaluation is required", null);
+            return new ServiceResult<>(false, "A avaliação é obrigatória.", null);
         }
         try {
             ClassGroup classGroup = this.classGroupRepository.getClassGroupByCode(classGroupCode);
@@ -41,34 +41,34 @@ public class EvaluationService {
                             || !Objects.equals(
                                     ((Teacher) requester).getRegistration(),
                                     classGroup.getTeacher().getRegistration()))) {
-                return new ServiceResult<>(false, "Unauthorized User", null);
+                return new ServiceResult<>(false, "Usuário não autorizado.", null);
             }
             Exam exam = classGroup.getExamByCode(examCode);
             if (!exam.getEvaluations().contains(evaluation)) {
-                return new ServiceResult<>(false, "Evaluation does not belong to this exam", null);
+                return new ServiceResult<>(false, "A avaliação não pertence a esta prova.", null);
             }
         } catch (IllegalArgumentException e) {
             return new ServiceResult<>(false, e.getMessage(), null);
         }
         if (evaluation.hasAttendanceBeenRegistered() && requester.getRole() != Role.ADMIN) {
-            return new ServiceResult<>(false, "An assigned evaluation cannot be edited", null);
+            return new ServiceResult<>(false, "Uma avaliação já lançada não pode ser editada.", null);
         }
         if (attendance == null) {
-            return new ServiceResult<>(false, "Attendance must be recorded", null);
+            return new ServiceResult<>(false, "A presença deve ser registrada.", null);
         }
         if (attendance && grade == null) {
-            return new ServiceResult<>(false, "A grade is required for an attending student", null);
+            return new ServiceResult<>(false, "A nota é obrigatória para um aluno presente.", null);
         }
         if (!attendance && grade != null) {
-            return new ServiceResult<>(false, "An absent student cannot receive a grade", null);
+            return new ServiceResult<>(false, "Um aluno ausente não pode receber nota.", null);
         }
         boolean recorded = evaluation.hasAttendanceBeenRegistered()
                 ? evaluation.editResult(attendance, grade)
                 : evaluation.recordResult(attendance, grade);
         if (!recorded) {
-            return new ServiceResult<>(false, "Grade must be between 0 and 10", null);
+            return new ServiceResult<>(false, "A nota deve estar entre 0 e 10.", null);
         }
 
-        return new ServiceResult<>(true, "Successfully assigned result", evaluation);
+        return new ServiceResult<>(true, "Resultado lançado com sucesso.", evaluation);
     }
 }

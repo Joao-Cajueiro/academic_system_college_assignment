@@ -30,12 +30,12 @@ public class CourseService {
 
     private ServiceResult<Course> registerCourse(Course course) {
         if (this.courseRepository.hasCourseCode(course.getCode())) {
-            return new ServiceResult<>(false, "Course code already exists", null);
+            return new ServiceResult<>(false, "O código do curso já está cadastrado.", null);
         }
 
         try {
             this.courseRepository.addCourse(course);
-            return new ServiceResult<>(true, "Course registered successfully", course);
+            return new ServiceResult<>(true, "Curso cadastrado com sucesso.", course);
         } catch (IllegalArgumentException e) {
             return new ServiceResult<>(false, e.getMessage(), null);
         }
@@ -44,7 +44,7 @@ public class CourseService {
     public ServiceResult<Course> getCourse(String code) {
         try {
             Course course = this.courseRepository.getCourseByCode(code);
-            return new ServiceResult<>(true, "Course found successfully", course);
+            return new ServiceResult<>(true, "Curso encontrado com sucesso.", course);
         } catch (IllegalArgumentException e) {
             return new ServiceResult<>(false, e.getMessage(), null);
         }

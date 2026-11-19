@@ -10,13 +10,13 @@ public class Exam {
 
     public Exam(LocalDate date, String subject, List<Student> students) {
         if (date == null) {
-            throw new IllegalArgumentException("Exam date is required.");
+            throw new IllegalArgumentException("A data da prova é obrigatória.");
         }
         if (subject == null || subject.isBlank()) {
-            throw new IllegalArgumentException("Exam subject is required.");
+            throw new IllegalArgumentException("A disciplina da prova é obrigatória.");
         }
         if (students == null) {
-            throw new IllegalArgumentException("Exam students are required.");
+            throw new IllegalArgumentException("Os alunos da prova são obrigatórios.");
         }
 
         this.date = date;

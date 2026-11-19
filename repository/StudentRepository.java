@@ -10,7 +10,7 @@ public class StudentRepository {
 
     public void addStudent(Student student) {
         if (students.containsKey(student.getEnrollment())) {
-            throw new IllegalArgumentException("Enrollment Already exists");
+            throw new IllegalArgumentException("A matrícula já existe.");
         } else {
             students.put(student.getEnrollment(), student);
         }
@@ -18,7 +18,7 @@ public class StudentRepository {
 
     public Student getStudentByEnrollment(String enrollment) {
         if (!students.containsKey(enrollment)) {
-            throw new IllegalArgumentException("Enrollment was not found");
+            throw new IllegalArgumentException("A matrícula não foi encontrada.");
         } else {
             return students.get(enrollment);
         }

@@ -10,7 +10,7 @@ public class CourseRepository {
 
     public void addCourse(Course course) {
         if (courses.containsKey(course.getCode())) {
-            throw new IllegalArgumentException("Course code already exists");
+            throw new IllegalArgumentException("O código do curso já existe.");
         } else {
             courses.put(course.getCode(), course);
         }
@@ -18,7 +18,7 @@ public class CourseRepository {
 
     public Course getCourseByCode(String code) {
         if (!courses.containsKey(code)) {
-            throw new IllegalArgumentException("Course code was not found");
+            throw new IllegalArgumentException("O código do curso não foi encontrado.");
         } else {
             return courses.get(code);
         }

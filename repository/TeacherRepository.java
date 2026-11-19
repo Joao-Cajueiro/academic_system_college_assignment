@@ -10,7 +10,7 @@ public class TeacherRepository {
 
     public void addTeacher(Teacher teacher) {
         if (teachers.containsKey(teacher.getRegistration())) {
-            throw new IllegalArgumentException("Teacher registration already exists");
+            throw new IllegalArgumentException("O registro do professor já existe.");
         } else {
             teachers.put(teacher.getRegistration(), teacher);
         }
@@ -18,7 +18,7 @@ public class TeacherRepository {
 
     public Teacher getTeacherByRegistration(String registration) {
         if (!teachers.containsKey(registration)) {
-            throw new IllegalArgumentException("Teacher registration was not found");
+            throw new IllegalArgumentException("O registro do professor não foi encontrado.");
         } else {
             return teachers.get(registration);
         }

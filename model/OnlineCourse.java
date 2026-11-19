@@ -11,6 +11,6 @@ public class OnlineCourse extends Course {
     @Override
     public void printCourseDetails() {
         super.printCourseDetails();
-        System.out.println("Platform: " + this.platform);
+        System.out.println("Plataforma: " + this.platform);
     }
 }
