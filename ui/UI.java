@@ -1,22 +1,29 @@
 package ui;
 
-import java.util.Optional;
 import java.util.Scanner;
 import service.*;
 import model.*;
 
 public class UI extends BaseMenu {
-    private final Scanner scanner = new Scanner(System.in);
     private final LoginService loginService;
+    private final StudentService studentService;
+    private final TeacherService teacherService;
+    private final CourseService courseService;
     private final EvaluationService evaluationService;
 
     public UI(
             ReportService reportService,
             ClassGroupService classGroupService,
             LoginService loginService,
+            StudentService studentService,
+            TeacherService teacherService,
+            CourseService courseService,
             EvaluationService evaluationService) {
-        super(reportService, classGroupService, Optional.empty());
+        super(new Scanner(System.in), reportService, classGroupService);
         this.loginService = loginService;
+        this.studentService = studentService;
+        this.teacherService = teacherService;
+        this.courseService = courseService;
         this.evaluationService = evaluationService;
     }
 
@@ -60,16 +67,25 @@ public class UI extends BaseMenu {
         Role userRole = user.getRole();
         switch (userRole) {
             case Role.ADMIN:
-                AdminMenu adminMenu = new AdminMenu((Admin) user, reportService, classGroupService);
+                AdminMenu adminMenu = new AdminMenu(
+                        (Admin) user,
+                        scanner,
+                        reportService,
+                        classGroupService,
+                        studentService,
+                        teacherService,
+                        courseService,
+                        evaluationService);
                 adminMenu.run();
                 break;
             case Role.STUDENT:
-                StudentMenu studentMenu = new StudentMenu((Student) user, reportService, classGroupService);
+                StudentMenu studentMenu = new StudentMenu(
+                        (Student) user, scanner, reportService, classGroupService);
                 studentMenu.run();
                 break;
             case Role.TEACHER:
                 TeacherMenu teacherMenu = new TeacherMenu(
-                        (Teacher) user, reportService, classGroupService, evaluationService);
+                        (Teacher) user, scanner, reportService, classGroupService, evaluationService);
                 teacherMenu.run();
                 break;
             default:

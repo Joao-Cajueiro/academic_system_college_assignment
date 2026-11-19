@@ -2,23 +2,19 @@ package ui;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
-import java.util.Optional;
 import java.util.Scanner;
 import service.ReportService;
 import service.ClassGroupService;
-import service.EvaluationService;
 
 public abstract class BaseMenu {
-    private final Scanner scanner = new Scanner(System.in);
+    protected final Scanner scanner;
     protected final ReportService reportService;
     protected final ClassGroupService classGroupService;
-    protected final EvaluationService evaluationService;
 
-    protected BaseMenu(ReportService reportService, ClassGroupService classGroupService,
-            Optional<EvaluationService> evaluationService) {
+    protected BaseMenu(Scanner scanner, ReportService reportService, ClassGroupService classGroupService) {
+        this.scanner = scanner;
         this.reportService = reportService;
         this.classGroupService = classGroupService;
-        this.evaluationService = evaluationService.orElse(null);
     }
 
     protected int getIntegerInput() {

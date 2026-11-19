@@ -1,48 +1,33 @@
 package ui;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Optional;
-import dto.CourseReport;
-import dto.EvaluationReport;
-import dto.ExamSummaryReport;
-import dto.StudentReport;
-import dto.TeacherReport;
-import model.Admin;
-import model.ClassGroup;
-import model.Course;
-import model.Evaluation;
-import model.Exam;
-import model.Student;
-import model.Teacher;
-import service.ClassGroupService;
-import service.CourseService;
-import service.EvaluationService;
-import service.ReportService;
-import service.ServiceResult;
-import service.StudentService;
-import service.TeacherService;
+import java.util.*;
+import dto.*;
+import model.*;
+import service.*;
 
 public class AdminMenu extends BaseMenu {
     private final Admin admin;
     private final StudentService studentService;
     private final TeacherService teacherService;
     private final CourseService courseService;
+    private final EvaluationService evaluationService;
 
-    protected AdminMenu(Admin user, ReportService reportService, ClassGroupService classGroupService) {
-        this(user, reportService, classGroupService,
-                new EvaluationService(reportService.getClassGroupRepository()));
-    }
-
-    protected AdminMenu(Admin user, ReportService reportService, ClassGroupService classGroupService,
+    protected AdminMenu(
+            Admin user,
+            Scanner scanner,
+            ReportService reportService,
+            ClassGroupService classGroupService,
+            StudentService studentService,
+            TeacherService teacherService,
+            CourseService courseService,
             EvaluationService evaluationService) {
-        super(reportService, classGroupService, Optional.of(evaluationService));
+        super(scanner, reportService, classGroupService);
         this.admin = user;
-        this.studentService = new StudentService(reportService.getStudentRepository());
-        this.teacherService = new TeacherService(reportService.getTeacherRepository());
-        this.courseService = new CourseService(reportService.getCourseRepository());
+        this.studentService = studentService;
+        this.teacherService = teacherService;
+        this.courseService = courseService;
+        this.evaluationService = evaluationService;
     }
 
     protected void run() {

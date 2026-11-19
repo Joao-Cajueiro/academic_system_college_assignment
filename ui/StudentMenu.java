@@ -1,7 +1,7 @@
 package ui;
 
 import java.util.List;
-import java.util.Optional;
+import java.util.Scanner;
 import dto.ClassGroupReport;
 import dto.EvaluationReport;
 import dto.StudentReport;
@@ -13,8 +13,12 @@ import service.ServiceResult;
 public class StudentMenu extends BaseMenu {
     private final Student student;
 
-    protected StudentMenu(Student user, ReportService reportService, ClassGroupService classGroupService) {
-        super(reportService, classGroupService, Optional.empty());
+    protected StudentMenu(
+            Student user,
+            Scanner scanner,
+            ReportService reportService,
+            ClassGroupService classGroupService) {
+        super(scanner, reportService, classGroupService);
         this.student = user;
     }
 

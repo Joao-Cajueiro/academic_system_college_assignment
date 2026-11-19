@@ -3,7 +3,7 @@ package ui;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
+import java.util.Scanner;
 
 import dto.ClassGroupReport;
 import dto.EvaluationReport;
@@ -21,14 +21,17 @@ import service.ServiceResult;
 
 public class TeacherMenu extends BaseMenu {
     private final Teacher teacher;
+    private final EvaluationService evaluationService;
 
     protected TeacherMenu(
             Teacher user,
+            Scanner scanner,
             ReportService reportService,
             ClassGroupService classGroupService,
             EvaluationService evaluationService) {
-        super(reportService, classGroupService, Optional.of(evaluationService));
+        super(scanner, reportService, classGroupService);
         this.teacher = user;
+        this.evaluationService = evaluationService;
     }
 
     protected void run() {
