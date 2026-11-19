@@ -27,6 +27,7 @@ public class ClassGroup {
     }
 
     public void setTeacher(Teacher teacher) {
+        validateTeacherSpecialty(teacher);
         this.teacher = teacher;
     }
 
@@ -35,6 +36,10 @@ public class ClassGroup {
     }
 
     public void setCourse(Course course) {
+        if (this.teacher != null && course != null && this.teacher.getSpecialty() != null
+                && !course.getCode().equals(this.teacher.getSpecialty().getCode())) {
+            throw new IllegalArgumentException("Teacher specialty must match the class group course");
+        }
         this.course = course;
     }
 
@@ -56,11 +61,22 @@ public class ClassGroup {
 
     public ClassGroup(String code, Teacher teacher, Course course) {
         this.code = code;
-        this.teacher = teacher;
         this.course = course;
+        validateTeacherSpecialty(teacher);
+        this.teacher = teacher;
         this.studentList = new ArrayList<>();
         this.exams = new LinkedHashMap<>();
         this.nextExamCode = 1;
+    }
+
+    private void validateTeacherSpecialty(Teacher teacher) {
+        if (teacher == null) {
+            return;
+        }
+        if (this.course == null || teacher.getSpecialty() == null
+                || !this.course.getCode().equals(teacher.getSpecialty().getCode())) {
+            throw new IllegalArgumentException("Teacher specialty must match the class group course");
+        }
     }
 
     public void addStudent(Student student) {

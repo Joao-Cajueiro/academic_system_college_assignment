@@ -163,7 +163,7 @@ public class AdminMenu extends BaseMenu {
         for (int i = 0; i < teachers.size(); i++) {
             Teacher teacher = teachers.get(i);
             printOption("%d. %s (%s) - %s".formatted(
-                    i + 1, teacher.getName(), teacher.getRegistration(), teacher.getSpecialty()));
+                    i + 1, teacher.getName(), teacher.getRegistration(), formatCourse(teacher.getSpecialty())));
         }
         int selected = promptForSelection("Select a teacher or enter 0 to go back:", teachers.size());
         if (selected > 0) {
@@ -172,7 +172,8 @@ public class AdminMenu extends BaseMenu {
             printHeader("Teacher Details");
             printInfo("Name: " + report.getName());
             printInfo("Registration: " + report.getRegistration());
-            printInfo("Specialty: " + report.getSpecialty());
+            printInfo("Specialty: " + report.getSpecialty()
+                    + " (" + report.getSpecialtyCode() + ")");
             waitForEnter();
         }
     }
@@ -470,7 +471,7 @@ public class AdminMenu extends BaseMenu {
         for (int i = 0; i < teachers.size(); i++) {
             Teacher teacher = teachers.get(i);
             printOption("%d. %s (%s) - %s".formatted(
-                    i + 1, teacher.getName(), teacher.getRegistration(), teacher.getSpecialty()));
+                    i + 1, teacher.getName(), teacher.getRegistration(), formatCourse(teacher.getSpecialty())));
         }
         int selected = promptForSelection("Select a teacher to assign:", teachers.size());
         if (selected > 0) {
@@ -503,10 +504,7 @@ public class AdminMenu extends BaseMenu {
     }
 
     private void addStudentToMatchingClassGroup(Student student) {
-        List<ClassGroup> groups = reportService.getClassGroupRepository().getClassGroups().values().stream()
-                .filter(group -> group.getCourse().getCode().equals(student.getCourse().getCode()))
-                .sorted(Comparator.comparing(ClassGroup::getCode))
-                .toList();
+        List<ClassGroup> groups = getClassGroupsForStudent(student);
         if (groups.isEmpty()) {
             printInfo("No class groups are available for this student's course.");
             waitForEnter();
@@ -547,7 +545,9 @@ public class AdminMenu extends BaseMenu {
     }
 
     private void assignTeacherToAvailableClassGroup(Teacher teacher) {
-        List<ClassGroup> groups = getClassGroupsWithoutTeacher();
+        List<ClassGroup> groups = getClassGroupsWithoutTeacher().stream()
+                .filter(group -> group.getCourse().getCode().equals(teacher.getSpecialty().getCode()))
+                .toList();
         if (groups.isEmpty()) {
             printInfo("No class groups without a teacher are available.");
             waitForEnter();
@@ -568,6 +568,8 @@ public class AdminMenu extends BaseMenu {
     private void assignTeacherToClassGroup(ClassGroup group) {
         List<Teacher> teachers = new ArrayList<>(
                 reportService.getTeacherRepository().getTeachers().values());
+        teachers.removeIf(teacher -> teacher.getSpecialty() == null
+                || !teacher.getSpecialty().getCode().equals(group.getCourse().getCode()));
         teachers.sort(Comparator.comparing(Teacher::getName));
         if (teachers.isEmpty()) {
             printInfo("No teachers are registered.");
@@ -578,7 +580,7 @@ public class AdminMenu extends BaseMenu {
         for (int i = 0; i < teachers.size(); i++) {
             Teacher teacher = teachers.get(i);
             printOption("%d. %s (%s) - %s".formatted(
-                    i + 1, teacher.getName(), teacher.getRegistration(), teacher.getSpecialty()));
+                    i + 1, teacher.getName(), teacher.getRegistration(), formatCourse(teacher.getSpecialty())));
         }
         int selected = promptForSelection("Select a teacher:", teachers.size());
         if (selected > 0) {
@@ -641,14 +643,13 @@ public class AdminMenu extends BaseMenu {
     }
 
     private void addStudentToClassGroup(Student student) {
-        List<ClassGroup> groups = new ArrayList<>(
-                reportService.getClassGroupRepository().getClassGroups().values());
-        groups.sort(Comparator.comparing(ClassGroup::getCode));
+        List<ClassGroup> groups = getClassGroupsForStudent(student);
         if (groups.isEmpty()) {
-            printError("No class groups registered.");
+            printInfo("No class groups are available for this student's course.");
+            waitForEnter();
             return;
         }
-        printHeader("Select Class Group");
+        printHeader("Class Groups for " + student.getCourse().getName());
         for (int i = 0; i < groups.size(); i++) {
             printOption("%d. %s - %s".formatted(i + 1, groups.get(i).getCode(),
                     groups.get(i).getCourse().getName()));
@@ -658,6 +659,15 @@ public class AdminMenu extends BaseMenu {
             printServiceResult(classGroupService.addStudent(
                     admin, student.getEnrollment(), groups.get(selected - 1).getCode()));
         }
+    }
+
+    private List<ClassGroup> getClassGroupsForStudent(Student student) {
+        return reportService.getClassGroupRepository().getClassGroups().values().stream()
+                .filter(group -> group.getCourse() != null
+                        && student.getCourse() != null
+                        && group.getCourse().getCode().equals(student.getCourse().getCode()))
+                .sorted(Comparator.comparing(ClassGroup::getCode))
+                .toList();
     }
 
     protected void removeStudentFromClassGroup() {
@@ -691,8 +701,12 @@ public class AdminMenu extends BaseMenu {
         printHeader("Register Teacher");
         printOption("Name:");
         String name = getStringInput();
-        printOption("Specialty:");
-        String specialty = getStringInput();
+
+        Course specialty = selectOrRegisterTeacherSpecialty();
+        if (specialty == null) {
+            return;
+        }
+
         printOption("Registration:");
         String registration = getStringInput();
         printOption("Username:");
@@ -709,8 +723,41 @@ public class AdminMenu extends BaseMenu {
         offerClassGroupAssignment(result.getData());
     }
 
+    private Course selectOrRegisterTeacherSpecialty() {
+        List<Course> courses = new ArrayList<>(
+                reportService.getCourseRepository().getCourses().values());
+        courses.sort(Comparator.comparing(Course::getName));
+        printHeader("Select Teacher Specialty");
+        for (int i = 0; i < courses.size(); i++) {
+            Course course = courses.get(i);
+            printOption("%d. %s (%s)".formatted(i + 1, course.getName(), course.getCode()));
+        }
+        printOption("%d. Register a new course".formatted(courses.size() + 1));
+
+        int selection = promptForSelection(
+                "Select a specialty course or enter 0 to cancel:",
+                courses.size() + 1);
+        if (selection == 0) {
+            printInfo("Teacher registration cancelled.");
+            return null;
+        }
+        if (selection <= courses.size()) {
+            return courses.get(selection - 1);
+        }
+
+        ServiceResult<Course> result = registerCourseAndReturn();
+        if (!result.getSuccess()) {
+            printError("Teacher registration cancelled because the course was not registered.");
+            return null;
+        }
+        printInfo("New course selected as the teacher's specialty.");
+        return result.getData();
+    }
+
     private void offerClassGroupAssignment(Teacher teacher) {
-        List<ClassGroup> groups = getClassGroupsWithoutTeacher();
+        List<ClassGroup> groups = getClassGroupsWithoutTeacher().stream()
+                .filter(group -> group.getCourse().getCode().equals(teacher.getSpecialty().getCode()))
+                .toList();
         if (groups.isEmpty()) {
             printInfo("No unassigned class groups are available; the teacher has no assigned class groups.");
             waitForEnter();
@@ -734,12 +781,16 @@ public class AdminMenu extends BaseMenu {
     }
 
     protected void registerCourse() {
+        registerCourseAndReturn();
+    }
+
+    private ServiceResult<Course> registerCourseAndReturn() {
         printHeader("Register Course");
         printOption("1. In-person");
         printOption("2. Online");
         int type = promptForSelection("Select course type:", 2);
         if (type == 0) {
-            return;
+            return new ServiceResult<>(false, "Course registration cancelled", null);
         }
         printOption("Name:");
         String name = getStringInput();
@@ -747,17 +798,18 @@ public class AdminMenu extends BaseMenu {
         String code = getStringInput();
         printOption("Study load:");
         int studyLoad = getIntegerInput();
+        ServiceResult<Course> result;
         if (type == 1) {
             printOption("Classroom:");
             String classroom = getStringInput();
-            printServiceResult(courseService.registerInPersonCourse(
-                    name, code, studyLoad, classroom));
+            result = courseService.registerInPersonCourse(name, code, studyLoad, classroom);
         } else {
             printOption("Platform:");
             String platform = getStringInput();
-            printServiceResult(courseService.registerOnlineCourse(
-                    name, code, studyLoad, platform));
+            result = courseService.registerOnlineCourse(name, code, studyLoad, platform);
         }
+        printServiceResult(result);
+        return result;
     }
 
     protected void createClassGroup() {
@@ -780,10 +832,14 @@ public class AdminMenu extends BaseMenu {
             return;
         }
 
+        Course selectedCourse = courses.get(courseIndex - 1);
+        teachers.removeIf(teacher -> teacher.getSpecialty() == null
+                || !teacher.getSpecialty().getCode().equals(selectedCourse.getCode()));
         teachers.sort(Comparator.comparing(Teacher::getName));
         for (int i = 0; i < teachers.size(); i++) {
             Teacher teacher = teachers.get(i);
-            printOption("%d. %s (%s)".formatted(i + 1, teacher.getName(), teacher.getSpecialty()));
+            printOption("%d. %s (%s)".formatted(i + 1, teacher.getName(),
+                    formatCourse(teacher.getSpecialty())));
         }
         printOption("%d. No teacher (leave the class group unassigned)".formatted(teachers.size() + 1));
         int teacherIndex = promptForSelection("Select a teacher or leave the class group unassigned:",
@@ -948,6 +1004,13 @@ public class AdminMenu extends BaseMenu {
             }
             printError("Enter a number from 0 to %d.".formatted(itemCount));
         }
+    }
+
+    private String formatCourse(Course course) {
+        if (course == null) {
+            return "Not assigned";
+        }
+        return course.getName() + " (" + course.getCode() + ")";
     }
 
     private void waitForEnter() {

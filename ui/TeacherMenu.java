@@ -59,7 +59,8 @@ public class TeacherMenu extends BaseMenu {
         printHeader("Teacher Profile");
         printInfo("Name: " + report.getName());
         printInfo("Registration: " + report.getRegistration());
-        printInfo("Specialty: " + report.getSpecialty());
+        printInfo("Specialty: " + report.getSpecialty()
+                + " (" + report.getSpecialtyCode() + ")");
         System.out.println();
 
         waitForEnter("Press Enter to return to the main menu.");

@@ -1,6 +1,7 @@
 package service;
 
 import model.Teacher;
+import model.Course;
 import repository.TeacherRepository;
 
 public class TeacherService {
@@ -11,10 +12,13 @@ public class TeacherService {
     }
 
     public ServiceResult<Teacher> registerTeacher(String name,
-            String specialty,
+            Course specialty,
             String registration,
             String username,
             String password) {
+        if (specialty == null) {
+            return new ServiceResult<>(false, "Teacher specialty course is required", null);
+        }
         if (this.teacherRepository.hasTeacherRegistration(registration)) {
             return new ServiceResult<>(false, "Teacher registration already exists", null);
         }

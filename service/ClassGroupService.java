@@ -62,6 +62,12 @@ public class ClassGroupService {
             if (classGroup.getTeacher() != null) {
                 return new ServiceResult<>(false, "Class group already has an assigned teacher", null);
             }
+            if (teacher.getSpecialty() == null
+                    || classGroup.getCourse() == null
+                    || !teacher.getSpecialty().getCode().equals(classGroup.getCourse().getCode())) {
+                return new ServiceResult<>(false,
+                        "Teacher specialty must match the class group course", null);
+            }
             classGroup.setTeacher(teacher);
             return new ServiceResult<>(true, "Teacher assigned to class group successfully", null);
         } catch (IllegalArgumentException e) {
@@ -80,6 +86,12 @@ public class ClassGroupService {
         try {
             Student student = this.studentRepository.getStudentByEnrollment(studentEnrollment);
             ClassGroup classGroup = this.classGroupRepository.getClassGroupByCode(classGroupCode);
+            if (student.getCourse() == null
+                    || classGroup.getCourse() == null
+                    || !Objects.equals(student.getCourse().getCode(), classGroup.getCourse().getCode())) {
+                return new ServiceResult<>(false,
+                        "Student course must match the class group's course", null);
+            }
             if (isStudentEnrolled(classGroup, studentEnrollment)) {
                 return new ServiceResult<>(false, "Student is already enrolled in this class", null);
             }

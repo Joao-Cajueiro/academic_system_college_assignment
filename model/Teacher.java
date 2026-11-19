@@ -4,13 +4,16 @@ import dto.TeacherReport;
 
 public class Teacher extends User implements Authenticable, Reportable<TeacherReport> {
     private String name;
-    private String specialty;
+    private Course specialty;
     private String registration;
 
-    public Teacher(String name, String specialty, String registration,
+    public Teacher(String name, Course specialty, String registration,
             String username, String password) {
         Role role = Role.TEACHER;
         super(username, role, password);
+        if (specialty == null) {
+            throw new IllegalArgumentException("Teacher specialty course is required");
+        }
         this.name = name;
         this.specialty = specialty;
         this.registration = registration;
@@ -24,11 +27,14 @@ public class Teacher extends User implements Authenticable, Reportable<TeacherRe
         this.name = name;
     }
 
-    public String getSpecialty() {
+    public Course getSpecialty() {
         return specialty;
     }
 
-    public void setSpecialty(String specialty) {
+    public void setSpecialty(Course specialty) {
+        if (specialty == null) {
+            throw new IllegalArgumentException("Teacher specialty course is required");
+        }
         this.specialty = specialty;
     }
 

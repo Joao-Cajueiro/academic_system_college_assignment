@@ -34,7 +34,7 @@ public class Main {
                                 "student1"));
                 Teacher teacher = requireData(teacherService.registerTeacher(
                                 "Alan Turing",
-                                "Computer Science",
+                                ads,
                                 "2015-CS-AT",
                                 "alan_turing",
                                 "teacher1"));
