@@ -875,7 +875,13 @@ public class AdminMenu extends BaseMenu {
             return;
         }
         for (int i = 0; i < groups.size(); i++) {
-            printOption("%d. %s".formatted(i + 1, groups.get(i).getCode()));
+            ClassGroup group = groups.get(i);
+            long pendingTests = group.getExams().stream()
+                    .flatMap(exam -> exam.getEvaluations().stream())
+                    .filter(Evaluation::isPending)
+                    .count();
+            printOption("%d. %s (%s) - %d provas pendentes".formatted(
+                    i + 1, group.getCourse().getName(), group.getCode(), pendingTests));
         }
         int groupIndex = promptForSelection("Selecione uma turma:", groups.size());
         if (groupIndex == 0) {
